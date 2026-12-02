@@ -91,7 +91,7 @@ main{max-width:680px;margin:0 auto;padding:14px 16px 24px}
 
 /* day */
 .day{margin-top:18px}
-.day-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.day-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
 .day-h h3{font-size:1.2rem}
 .day-h .tag{font-size:.75rem;font-weight:600;background:var(--lemon);color:var(--ink);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .day-note{font-size:.85rem;color:var(--mu);margin:-2px 0 6px}
@@ -137,6 +137,15 @@ main{max-width:680px;margin:0 auto;padding:14px 16px 24px}
 .diet ul{list-style:none;margin:2px 0 0;font-size:.88rem}.diet ul li{padding:2px 0;border-bottom:1px solid var(--line)}
 .diet ul.shop{columns:1}
 .diet ul li b{font-weight:600}
+.diet .adj{color:var(--lemon)}
+.sess.off{opacity:.62;border-left-style:dashed}
+.sess-f2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.days-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.daybtn{flex-direction:column;align-items:flex-start;gap:0;border-radius:12px;min-height:54px;text-align:left;padding:8px 12px}
+.daybtn span{font-size:.75rem;font-weight:400;color:var(--mu);line-height:1.25}
+.sg{background:var(--s1);border-radius:12px;padding:12px 14px;margin-bottom:10px;border-left:4px solid var(--lemon)}
+.sg p{margin-top:4px}
+.linkrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
 .diet p{font-size:.84rem;line-height:1.4;margin-top:6px;color:#C7D5DD}
 
 
@@ -247,7 +256,7 @@ details.tool[open]>summary::after{content:"–"}
 <script src="plan.js"></script>
 <script>
 "use strict";
-const APP_V = "1.2.0";
+const APP_V = "1.3.2";
 const KEY = "sgl21k.v1";
 
 /* ---------- utilità ---------- */
@@ -273,30 +282,50 @@ const weekOf = iso => Math.floor(daysBetween(PLAN_INFO.start, iso) / 7) + 1;
 const NW = 11;
 const RPE_L = ["", "1 Molto leggero", "2 Leggero", "3 Facile", "4 Facile-moderato", "5 Moderato", "6 Impegnativo", "7 Duro", "8 Molto duro", "9 Quasi massimo", "10 Massimo"];
 const GOAL_L = { easy: "Corsa facile", long: "Lungo", strides: "Allunghi", quality: "Qualità", race: "Gara", strength: "Forza", functional: "Functional", hyrox: "Hyrox", home: "Forza a casa", core: "Core a casa", swim: "Nuoto", recovery: "Mobilità", rest: "Riposo", bike: "Cyclette", padel: "Padel" };
-const SPORT_L = { run: "Corsa", swim: "Nuoto", strength: "Palestra / forza", bike: "Bici / cyclette", walk: "Camminata", other: "Altro" };
-const SPORT_C = { run: "var(--easy)", swim: "var(--swim)", strength: "var(--strength)", bike: "var(--long)", walk: "var(--recovery)", other: "var(--rest)" };
+const SPORT_L = { run: "Corsa", swim: "Nuoto", strength: "Palestra / forza", bike: "Bici / cyclette", padel: "Padel", walk: "Camminata", other: "Altro" };
+const SPORT_C = { run: "var(--easy)", swim: "var(--swim)", strength: "var(--strength)", bike: "var(--long)", padel: "var(--padel)", walk: "var(--recovery)", other: "var(--rest)" };
 const RUN_KINDS = ["run", "race"];
-const MATCH = { run: ["run", "race"], swim: ["swim"], strength: ["gym", "home"], bike: ["bike"], walk: [], other: ["padel"] };
+const MATCH = { run: ["run", "race"], swim: ["swim"], strength: ["gym", "home"], bike: ["bike", "padel"], padel: ["padel", "bike"], walk: [], other: ["padel"] };
 const isRun = s => RUN_KINDS.includes(s.kind);
 
 /* ---------- stato ---------- */
-let state = { logs: {}, acts: [], overrides: {}, swaps: {}, padel: {}, reviewed: {}, ui: { compact: false, week: null }, meta: { created: new Date().toISOString() } };
+let state = { logs: {}, acts: [], overrides: {}, swaps: {}, padel: {}, off: {}, moves: {}, reviewed: {}, ui: { compact: false, week: null }, meta: { created: new Date().toISOString() } };
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); }
   catch (e) { console.warn(e); }
   state.ui = Object.assign({ compact: false, week: null }, state.ui || {});
-  state.padel = state.padel || {};
+  state.padel = state.padel || {}; state.off = state.off || {}; state.moves = state.moves || {};
+  migrate();
+}
+/* i file di padel venivano letti come «palestra»: li rimette nello sport giusto (si può ripetere senza effetti) */
+function migrate() {
+  let n = 0;
+  (state.acts || []).forEach(a => {
+    if (a.sport === "strength" && /padel/i.test(a.file || "")) {
+      const part = ((a.name || "").split(" ").pop() || "").replace(/a$/, "o");
+      a.sport = "padel"; a.name = "Padel " + (["mattutino", "pomeridiano", "serale"].includes(part) ? part : "serale"); n++;
+    }
+  });
+  return n;
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
   catch (e) { toast("Salvataggio non riuscito: memoria del browser piena o bloccata. Esporta un backup."); return false; }
 }
 let PLAN = [];
+function slotKey(s) {
+  const m = /(\d{1,2})[:.](\d{2})/.exec(s.slot || ""); if (m) return +m[1] * 60 + +m[2];
+  const t = (s.slot || "").toLowerCase();
+  if (/mattin|colazione|digiuno/.test(t)) return 420;
+  if (/sera|dopo|notte|corso/.test(t)) return 1140;
+  return 720;
+}
 function buildPlan() {
   const days = PLAN_BASE.map(b => {
     const o = state.overrides[b.date];
     return { date: b.date, w: weekOf(b.date), note: (o && o.note != null) ? o.note : (b.note || ""), sessions: JSON.parse(JSON.stringify(o ? o.sessions : b.sessions)), adapted: o ? { src: o.src, at: o.at, why: o.why } : null };
   });
+  days.forEach(d => d.sessions.forEach((s, i) => { s.ref = `${d.date}#${i}`; }));   // identità stabile della seduta, anche se cambia giorno
   for (let w = 1; w <= NW; w++) {
     const wd = days.filter(d => d.w === w);
     const thu = wd.find(d => D(d.date).getDay() === 4), sat = wd.find(d => D(d.date).getDay() === 6), sun = wd.find(d => D(d.date).getDay() === 0);
@@ -311,9 +340,50 @@ function buildPlan() {
     }
     wd.forEach(d => { d.hasPadel = padelSun || (thu && thu.sessions.some(s => s.kind === "padel")); });
   }
-  days.forEach(d => d.sessions.forEach((s, i) => { s.id = `${d.date}-${i}`; s.date = d.date; s.w = d.w; }));
+  days.forEach(d => d.sessions.forEach(s => { s.home = d.date; }));                  // giorno previsto dal piano
+  const byDate = {}; days.forEach(d => { byDate[d.date] = d; });
+  Object.entries(state.moves).forEach(([ref, to]) => {                                // spostamenti scelti a mano
+    const dest = byDate[to]; if (!dest || dest.date === PLAN_INFO.race) return;
+    const src = days.find(d => d.sessions.some(s => s.ref === ref)); if (!src || src === dest) return;
+    const i = src.sessions.findIndex(s => s.ref === ref), s = src.sessions[i];
+    if (s.kind === "race") return;
+    src.sessions.splice(i, 1);
+    s.moved = true; dest.sessions = dest.sessions.filter(x => x.kind !== "rest"); dest.sessions.push(s);
+    dest.touched = src.touched = true; dest.inn = (dest.inn || []).concat(s.title); src.out = (src.out || []).concat(s.title);
+  });
+  days.forEach(d => {
+    if (d.touched) d.sessions.sort((a, b) => slotKey(a) - slotKey(b));
+    if (!d.sessions.length) d.sessions.push(rest({ ref: `${d.date}#r`, title: "Riposo", steps: [{ t: "Seduta spostata", d: "La seduta di questo giorno è stata spostata: oggi riposo." }] }));
+    d.sessions.forEach((s, i) => { s.id = `${d.date}-${i}`; s.date = d.date; s.w = d.w; s.off = !!state.off[s.ref]; });
+  });
   PLAN = days;
 }
+/* cambia la struttura (scambi, spostamenti) e porta con sé registrazioni e file collegati */
+function restructure(fn) {
+  const before = new Map(); PLAN.forEach(d => d.sessions.forEach(s => before.set(s.ref, s.id)));
+  fn(); buildPlan();
+  const map = new Map();
+  PLAN.forEach(d => d.sessions.forEach(s => { const o = before.get(s.ref); if (o && o !== s.id) map.set(o, s.id); }));
+  if (!map.size) return;
+  const moved = {};
+  map.forEach((n, o) => { if (state.logs[o]) { moved[n] = state.logs[o]; delete state.logs[o]; } });
+  Object.assign(state.logs, moved);
+  state.acts.forEach(a => { if (a.link && map.has(a.link)) a.link = map.get(a.link); });
+}
+const refOf = sid => { const s = sessById(sid); return s && s.ref; };
+function setMove(ref, to) { const s = PLAN.flatMap(d => d.sessions).find(x => x.ref === ref); if (!s) return; if (to === s.home) delete state.moves[ref]; else state.moves[ref] = to; }
+function moveSession(sid, to) { const ref = refOf(sid); if (!ref) return; restructure(() => setMove(ref, to)); }
+function swapDays(a, b) {
+  const A = dayOf(a).sessions.filter(s => s.kind !== "rest").map(s => s.ref), B = dayOf(b).sessions.filter(s => s.kind !== "rest").map(s => s.ref);
+  restructure(() => { A.forEach(r => setMove(r, b)); B.forEach(r => setMove(r, a)); });
+}
+function clearAdjust(dates) {
+  const set = new Set(dates);
+  Object.keys(state.off).forEach(r => { if (set.has(r.split("#")[0])) delete state.off[r]; });
+  Object.keys(state.moves).forEach(r => { if (set.has(r.split("#")[0]) || set.has(state.moves[r])) delete state.moves[r]; });
+}
+/* giornata vista dalla dieta: le sedute saltate non contano */
+const dietDay = d => d && Object.assign({}, d, { sessions: d.sessions.filter(s => !s.off) });
 const dayOf = iso => PLAN.find(d => d.date === iso);
 const sessById = id => { for (const d of PLAN) for (const s of d.sessions) if (s.id === id) return s; return null; };
 const curWeek = () => Math.min(NW, Math.max(1, weekOf(todayISO())));
@@ -325,16 +395,18 @@ function sessDoneKm(s) {
   if (linked.length) return linked.reduce((t, a) => t + (a.distKm || 0), 0);
   const L = state.logs[s.id]; return (L && L.done && L.km) ? +L.km : 0;
 }
+/* una corsa conta nella seduta a cui è collegata; se non è collegata a una corsa attiva del piano, conta nella settimana della sua data */
+const coveredByRunSession = a => { const s = a.link && sessById(a.link); return !!(s && !s.off && isRun(s)); };
 function weekStats(w) {
   const days = PLAN.filter(d => d.w === w);
-  let plannedKm = 0, doneKm = 0, total = 0, done = 0;
+  let plannedKm = 0, doneKm = 0, total = 0, done = 0, skipped = 0;
   days.forEach(d => d.sessions.forEach(s => {
+    if (s.off) { if (s.kind !== "rest") skipped++; return; }
     if (isRun(s)) { plannedKm += +s.km || 0; doneKm += sessDoneKm(s); }
     if (s.kind !== "rest") { const ok = state.logs[s.id] && state.logs[s.id].done; if (!s.optional || ok) total++; if (ok) done++; }
   }));
-  const ids = new Set(days.flatMap(d => d.sessions.map(s => s.id)));
-  state.acts.filter(a => a.sport === "run" && weekOf(a.date) === w && !(a.link && ids.has(a.link))).forEach(a => doneKm += a.distKm || 0);
-  return { plannedKm, doneKm, total, done, from: days[0] && days[0].date, to: days[days.length - 1] && days[days.length - 1].date };
+  state.acts.filter(a => a.sport === "run" && weekOf(a.date) === w && !coveredByRunSession(a)).forEach(a => doneKm += a.distKm || 0);
+  return { plannedKm, doneKm, total, done, skipped, from: days[0] && days[0].date, to: days[days.length - 1] && days[days.length - 1].date };
 }
 
 /* ---------- feedback per seduta ---------- */
@@ -379,7 +451,7 @@ function analyzeWeek(w) {
   const days = PLAN.filter(d => d.w === w);
   const flags = []; let severe = false, runsLogged = 0, missedRuns = 0, painHits = 0;
   days.forEach(d => d.sessions.forEach(s => {
-    if (s.kind === "rest") return;
+    if (s.kind === "rest" || s.off) return;
     const L = state.logs[s.id], acts = actsFor(s.id);
     if (isRun(s) && (!L || !L.done) && d.date < today) { missedRuns++; flags.push(`${fmtDay(d.date)}: ${s.title} non fatta.`); }
     if (!L || !L.done) return;
@@ -506,6 +578,7 @@ function detectSport(r, fname) {
   if (/swim|nuoto|pool|piscina|nuot/.test(s)) return "swim";
   if (/bik|cicl|cycl|spin|cyclette/.test(s)) return "bike";
   if (/walk|cammin|hik|trek/.test(s)) return "walk";
+  if (/padel|tennis|pickle|squash|badminton/.test(s)) return "padel";
   if (/strength|freestyle|free ?training|allenamento libero|pesi|hiit|functional|hyrox|crossfit|forza/.test(s)) return "strength";
   if (/run|corsa|tapis|treadmill/.test(s)) return "run";
   if (km > 0.8 && pace > 150 && pace < 720) return "run";
@@ -539,9 +612,10 @@ function finish(r, fname, ext) {
     }
   }
   const distKm = Math.round(r.dist / 10) / 100;
-  const h = start.getHours(), part = h < 12 ? "mattutina" : h < 17 ? "pomeridiana" : "serale";
+  const h = start.getHours(), masc = ["strength", "padel", "other"].includes(sport);
+  const part = h < 12 ? (masc ? "mattutino" : "mattutina") : h < 17 ? (masc ? "pomeridiano" : "pomeridiana") : "serale";
   const indoor = sport === "run" && !r.hasGps;
-  const label = { run: indoor ? "Corsa al tapis" : "Corsa", swim: "Nuotata", strength: "Allenamento", bike: "Bici", walk: "Camminata", other: "Attività" }[sport];
+  const label = { run: indoor ? "Corsa al tapis" : "Corsa", swim: "Nuotata", strength: "Allenamento", bike: "Bici", padel: "Padel", walk: "Camminata", other: "Attività" }[sport];
   return {
     id: "a" + Math.round(r.startMs / 1000), start: start.toISOString(), date: localISO(start), time: `${pad(h)}:${pad(start.getMinutes())}`,
     sport, indoor, name: `${label} ${part}`, file: fname, fmt: ext, distKm, durSec: Math.round(r.dur),
@@ -561,9 +635,10 @@ const isDup = (x, a) => Math.abs(Date.parse(x.start) - Date.parse(a.start)) < 60
 function unlink(a) {
   if (!a.link) return;
   const L = state.logs[a.link];
-  if (L && L.src === a.id) {
-    ["km", "dur", "hr"].forEach(k => delete L[k]); delete L.src;
-    if (!actsFor(a.link).some(x => x.id !== a.id) && !L.rpe) L.done = false;
+  if (L) {
+    const own = L.src === a.id;
+    if (own) { ["km", "dur", "hr"].forEach(k => delete L[k]); delete L.src; }
+    if ((own || L.auto) && !actsFor(a.link).some(x => x.id !== a.id) && !L.rpe) { L.done = false; delete L.auto; }
   }
   a.link = null;
 }
@@ -573,6 +648,7 @@ function linkTo(a, sid) {
   a.link = sid;
   const s = sessById(sid);
   const L = state.logs[sid] || (state.logs[sid] = {});
+  if (!L.done) L.auto = true;
   L.done = true;
   const empty = k => L[k] == null || L[k] === "";
   if (s && isRun(s) && a.sport === "run") {
@@ -587,29 +663,57 @@ function linkTo(a, sid) {
 function autoLink(a) {
   const d = dayOf(a.date); if (!d) return;
   const kinds = MATCH[a.sport] || [];
-  const cands = d.sessions.filter(s => kinds.includes(s.kind));
+  const cands = d.sessions.filter(s => kinds.includes(s.kind) && !s.off);
   if (!cands.length) return;
   const free = cands.find(s => !actsFor(s.id).length) || cands[0];
   linkTo(a, free.id);
 }
+/* proposte di associazione: file senza seduta (o collegati a una seduta di tipo sbagliato) → seduta libera più vicina, entro 3 giorni */
+function suggestLinks() {
+  const out = [], claimed = new Set();
+  const acts = state.acts.filter(a => !a.noSuggest && a.date >= PLAN_INFO.start && a.date <= PLAN_INFO.race).sort((x, y) => x.start.localeCompare(y.start));
+  const all = PLAN.flatMap(d => d.sessions).filter(s => s.kind !== "rest" && !s.off);
+  acts.forEach(a => {
+    const kinds = MATCH[a.sport] || []; if (!kinds.length) return;
+    const cur = a.link && sessById(a.link);
+    if (cur && !cur.off && kinds.includes(cur.kind)) return;
+    let best = null;
+    all.forEach(s => {
+      if (!kinds.includes(s.kind) || claimed.has(s.id)) return;
+      const dist = Math.abs(daysBetween(a.date, s.date)); if (dist > 3) return;
+      if (actsFor(s.id).some(x => x.id !== a.id && (MATCH[x.sport] || []).includes(s.kind))) return;
+      const L = state.logs[s.id];
+      const cost = dist * 10 - (L && L.done ? 4 : 0) + (a.sport === "bike" && s.kind === "padel" ? 1 : 0);
+      if (!best || cost < best.cost) best = { s, cost, dist };
+    });
+    if (best) { claimed.add(best.s.id); out.push({ act: a, sess: best.s, dist: best.dist, wrong: !!cur }); }
+  });
+  return out;
+}
+function sessLabel(s) { return `${fmtDay(s.date)} · ${s.title}`; }
 const sortActs = () => state.acts.sort((a, b) => b.start.localeCompare(a.start));
 
-async function handleFiles(fileList) {
+async function handleFiles(fileList, forSid) {
   const files = [...fileList]; if (!files.length) return;
-  let added = 0, dup = 0; const bad = [];
+  let added = 0, dup = 0, relinked = 0; const bad = [];
   for (const f of files) {
     const ext = (f.name.split(".").pop() || "").toLowerCase();
     if (!["gpx", "tcx"].includes(ext)) { bad.push(`${f.name}: formato non supportato (servono .gpx o .tcx)`); continue; }
     try {
       const a = parseActivity(await f.text(), ext, f.name);
-      if (state.acts.some(x => isDup(x, a))) { dup++; continue; }
+      const ex = state.acts.find(x => isDup(x, a));
+      if (ex) { if (forSid) { linkTo(ex, forSid); relinked++; } else dup++; continue; }
       while (state.acts.some(x => x.id === a.id)) a.id += "b";
-      state.acts.push(a); autoLink(a); added++;
+      state.acts.push(a); if (forSid) linkTo(a, forSid); else autoLink(a); added++;
     } catch (e) { bad.push(`${f.name}: ${e.message}`); }
   }
   sortActs(); save(); renderAll();
-  let msg = `${added} attività importate.`;
-  if (dup) msg += `\n${dup} già presenti, ignorate.`;
+  const lines = [];
+  if (added || (!relinked && !dup)) lines.push(`${added} attività importate.`);
+  if (relinked) lines.push(`${relinked} già present${relinked > 1 ? "i" : "e"}, ora collegat${relinked > 1 ? "e" : "a"} alla seduta.`);
+  if (dup) lines.push(`${dup} già present${dup > 1 ? "i" : "e"}, ignorat${dup > 1 ? "e" : "a"}.`);
+  let msg = lines.join("\n");
+  const pend = suggestLinks().length; if (pend) msg += `\n${pend} da associare: guarda in Attività.`;
   if (bad.length) msg += `\n${bad.length} non lette: ${bad.join("; ")}`;
   toast(msg, 5000);
 }
@@ -624,13 +728,13 @@ function download(name, data, type) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 function csvActs() {
-  const rows = [["id", "data", "ora", "sport", "indoor", "nome", "distanza_km", "durata_s", "passo_s_km", "passo", "fc_media", "fc_max", "cadenza_spm", "calorie", "dislivello_m", "deriva_fc_pct", "settimana_piano", "sessione_piano", "file", "split_km_json"]];
-  [...state.acts].reverse().forEach(a => { const s = a.link && sessById(a.link); rows.push([a.id, a.date, a.time, a.sport, a.indoor ? 1 : 0, a.name, a.distKm, a.durSec, a.paceSec, fmtPace(a.paceSec), a.avgHr, a.maxHr, a.cad, a.cal, a.elev, a.drift, weekOf(a.date), s ? s.title : "", a.file, JSON.stringify(a.splits || [])]); });
+  const rows = [["id", "data", "ora", "sport", "indoor", "nome", "distanza_km", "durata_s", "passo_s_km", "passo", "fc_media", "fc_max", "cadenza_spm", "calorie", "dislivello_m", "deriva_fc_pct", "settimana_piano", "sessione_piano", "data_sessione", "file", "split_km_json"]];
+  [...state.acts].reverse().forEach(a => { const s = a.link && sessById(a.link); rows.push([a.id, a.date, a.time, a.sport, a.indoor ? 1 : 0, a.name, a.distKm, a.durSec, a.paceSec, fmtPace(a.paceSec), a.avgHr, a.maxHr, a.cad, a.cal, a.elev, a.drift, weekOf(a.date), s ? s.title : "", s ? s.date : "", a.file, JSON.stringify(a.splits || [])]); });
   return toCSV(rows);
 }
 function csvPlan() {
-  const rows = [["settimana", "data", "giorno", "seduta", "tipo", "luogo", "orario", "durata_min", "km_previsti", "passo", "velocita", "fc", "rpe_target", "fatto", "km_reali", "durata_reale_min", "fc_media", "rpe", "dolore", "note"]];
-  PLAN.forEach(d => d.sessions.forEach(s => { const L = state.logs[s.id] || {}; rows.push([d.w, d.date, WDL[D(d.date).getDay()], s.title, GOAL_L[s.goal] || s.goal, s.place, s.slot, s.durMin, isRun(s) ? s.km : (s.swimM ? s.swimM / 1000 : ""), s.pace, s.speed, s.hr, s.rpe ? s.rpe.join("-") : "", L.done ? 1 : 0, L.km, L.dur, L.hr, L.rpe, L.pain, L.note]); }));
+  const rows = [["settimana", "data", "giorno", "seduta", "tipo", "luogo", "orario", "durata_min", "km_previsti", "passo", "velocita", "fc", "rpe_target", "attiva", "spostata_da", "fatto", "km_reali", "durata_reale_min", "fc_media", "rpe", "dolore", "note"]];
+  PLAN.forEach(d => d.sessions.forEach(s => { const L = state.logs[s.id] || {}; rows.push([d.w, d.date, WDL[D(d.date).getDay()], s.title, GOAL_L[s.goal] || s.goal, s.place, s.slot, s.durMin, isRun(s) ? s.km : (s.swimM ? s.swimM / 1000 : ""), s.pace, s.speed, s.hr, s.rpe ? s.rpe.join("-") : "", s.off ? 0 : 1, s.moved ? s.home : "", L.done ? 1 : 0, L.km, L.dur, L.hr, L.rpe, L.pain, L.note]); }));
   return toCSV(rows);
 }
 function backupObj() { return { app: "stragarda21k", version: 1, appVersion: APP_V, exportedAt: new Date().toISOString(), state }; }
@@ -647,19 +751,33 @@ function exportBackup(share) {
   state.meta.lastBackup = new Date().toISOString(); save();
   share ? shareOrDownload(name, txt, "application/json") : download(name, txt, "application/json");
 }
+let restoreMode = "merge";
 async function importBackup(file) {
+  const replace = restoreMode === "replace"; restoreMode = "merge";
   try {
     const obj = JSON.parse(await file.text());
     const st = obj.state || obj;
     if (!st || !Array.isArray(st.acts)) throw new Error("non è un backup di questa app");
+    if (replace) {
+      state = Object.assign({ logs: {}, acts: [], overrides: {}, swaps: {}, padel: {}, off: {}, moves: {}, reviewed: {}, ui: { compact: false, week: null }, meta: { created: new Date().toISOString() } }, st);
+      state.ui = Object.assign({ compact: false, week: null }, state.ui || {}); state.ui.week = null;
+      state.off = state.off || {}; state.moves = state.moves || {}; state.padel = state.padel || {};
+      migrate(); sortActs(); save(); buildPlan(); renderAll();
+      toast("Backup ripristinato: tutti i dati sono stati sostituiti.", 4500); return;
+    }
     let added = 0;
-    st.acts.forEach(a => { if (!state.acts.some(x => x.id === a.id || isDup(x, a))) { state.acts.push(a); added++; } });
+    st.acts.forEach(a => {
+      const ex = state.acts.find(x => x.id === a.id || isDup(x, a));
+      if (!ex) { state.acts.push(a); added++; } else if (!ex.link && a.link) ex.link = a.link;
+    });
     Object.assign(state.logs, st.logs || {});
     Object.assign(state.overrides, st.overrides || {});
     Object.assign(state.swaps, st.swaps || {});
     Object.assign(state.padel, st.padel || {});
+    Object.assign(state.off, st.off || {});
+    Object.assign(state.moves, st.moves || {});
     Object.assign(state.reviewed, st.reviewed || {});
-    sortActs(); save(); buildPlan(); renderAll();
+    migrate(); sortActs(); save(); buildPlan(); renderAll();
     toast(`Backup ripristinato: ${added} attività aggiunte, registrazioni e modifiche del piano unite.`, 4500);
   } catch (e) { toast("Backup non valido: " + e.message, 4500); }
 }
@@ -676,8 +794,9 @@ function weekSummary(w) {
   days.forEach(d => d.sessions.forEach(s => {
     if (s.kind === "rest") return;
     const lg = state.logs[s.id] || {}, acts = actsFor(s.id);
-    let line = `- ${fmtDay(d.date)} | ${s.title} [${GOAL_L[s.goal] || s.goal}] | prev: ${s.durMin || "—"}'${isRun(s) ? `, ${s.km} km, FC ${s.hr || "—"}` : ""}, RPE ${s.rpe ? s.rpe.join("–") : "—"}`;
-    if (!lg.done && !acts.length) line += " | NON FATTA";
+    let line = `- ${fmtDay(d.date)} | ${s.title}${s.moved ? ` (spostata da ${fmtDay(s.home)})` : ""} [${GOAL_L[s.goal] || s.goal}] | prev: ${s.durMin || "—"}'${isRun(s) ? `, ${s.km} km, FC ${s.hr || "—"}` : ""}, RPE ${s.rpe ? s.rpe.join("–") : "—"}`;
+    if (s.off) line += " | SALTATA (disattivata, non conta)";
+    else if (!lg.done && !acts.length) line += " | NON FATTA";
     else {
       line += ` | fatto: ${lg.km ? lg.km + " km, " : ""}${lg.dur ? lg.dur + "', " : ""}FC ${lg.hr || "—"}, RPE ${lg.rpe || "—"}, dolore ${lg.pain || 0}/10`;
       acts.forEach(a => { line += ` | file: ${a.distKm} km in ${fmtDur(a.durSec)}${a.paceSec ? ", passo " + fmtPace(a.paceSec) : ""}, FC ${a.avgHr || "—"}/${a.maxHr || "—"}${a.drift != null ? ", deriva " + a.drift + "%" : ""}${a.cad ? ", cadenza " + a.cad : ""}${a.elev ? ", D+ " + a.elev + " m" : ""}`; if (a.splits && a.splits.length) line += `, split: ${a.splits.map(x => `${x.km}:${fmtPace(x.sec).replace("/km", "")}${x.hr ? "@" + x.hr : ""}`).join(" ")}`; });
@@ -685,12 +804,11 @@ function weekSummary(w) {
     }
     L.push(line);
   }));
-  const ids = new Set(days.flatMap(d => d.sessions.map(s => s.id)));
-  const extra = state.acts.filter(a => weekOf(a.date) === w && !(a.link && ids.has(a.link)));
+  const extra = state.acts.filter(a => weekOf(a.date) === w && !(a.link && sessById(a.link)));
   if (extra.length) { L.push(""); L.push("Attività non collegate al piano:"); extra.forEach(a => L.push(`- ${fmtDay(a.date)} ${a.time} ${SPORT_L[a.sport]}: ${a.distKm} km in ${fmtDur(a.durSec)}, FC ${a.avgHr || "—"}/${a.maxHr || "—"}`)); }
   L.push(""); L.push(`Analisi automatica: ${res.level}. ${res.text}`); res.flags.forEach(f => L.push(`- ${f}`));
   if (w < NW) {
-    const next = PLAN.filter(d => d.w === w + 1).map(d => ({ date: d.date, note: d.note || undefined, sessions: d.sessions.map(s => { const c = Object.assign({}, s); delete c.id; delete c.date; delete c.w; return c; }) }));
+    const next = PLAN.filter(d => d.w === w + 1).map(d => ({ date: d.date, note: d.note || undefined, sessions: d.sessions.filter(s => !s.off).map(s => { const c = Object.assign({}, s); ["id", "date", "w", "ref", "home", "moved", "off"].forEach(k => delete c[k]); return c; }) }));
     L.push(""); L.push(`Settimana ${w + 1} attualmente in piano (JSON):`); L.push(JSON.stringify(next));
     L.push("");
     L.push(`Richiesta: valuta la settimana ${w} e proponi la settimana ${w + 1} aggiornata (tutti e 7 i giorni). Rispondi con UN blocco json così: {"type":"stragarda-plan-update","note":"motivo in breve","days":[{"date":"AAAA-MM-GG","note":"","sessions":[{"kind":"run|race|gym|home|swim|mobility|rest","goal":"easy|long|strides|quality|race|strength|functional|hyrox|home|core|swim|recovery|rest","title":"","place":"","slot":"","durMin":0,"km":0,"pace":"","speed":"","hr":"","hrR":[0,0],"rpe":[0,0],"steps":[{"t":"","d":"","list":[]}],"fuel":"","note":""}]}]}`);
@@ -727,6 +845,9 @@ function sessCard(s, opts = {}) {
     return `<article class="sess" style="--c:${c}"><div class="sess-top"><span class="sess-type">${esc(GOAL_L.rest)}</span></div><h4>${esc(s.title)}</h4>${stepsHTML(s.steps)}</article>`;
   }
   const chips = [s.place, s.durMin ? `${s.durMin} min` : "", isRun(s) && s.km ? `${nf(s.km)} km` : "", s.swimM ? `${s.swimM} m` : ""].filter(Boolean);
+  if (s.off) {
+    return `<article class="sess off" style="--c:${c}" data-sid="${s.id}"><div class="sess-top"><span class="sess-type">${esc(GOAL_L[s.goal] || s.goal)}</span><span>Saltata</span></div><h4>${esc(s.title)}</h4><p class="small muted">Non conta nelle statistiche e la dieta del giorno è ricalcolata senza questa seduta.</p><div class="sess-f2"><label class="switch"><input type="checkbox" data-act="soff" data-ref="${s.ref}"> Rimetti in programma</label></div></article>`;
+  }
   const tg = [["Ritmo", s.pace], ["Velocità tapis", s.speed], ["FC", s.hr], ["RPE target", s.rpe ? `${s.rpe[0]}–${s.rpe[1]}` : ""]].filter(x => x[1]);
   let log = "";
   if (L && (L.done || L.rpe || L.km)) {
@@ -736,7 +857,7 @@ function sessCard(s, opts = {}) {
     log = `<div class="logline"><b>Registrato:</b> ${esc(parts.join(", ") || "fatto")}${L.note ? `<br><span class="muted">${esc(L.note)}</span>` : ""}${feedback(s, L, acts).map(([k, m]) => `<div class="fb ${k}">${esc(m)}</div>`).join("")}</div>`;
   }
   return `<article class="sess${done ? " done" : ""}" style="--c:${c}" data-sid="${s.id}">
-    <div class="sess-top"><span class="sess-type">${esc(GOAL_L[s.goal] || s.goal)}${s.optional ? '<span class="opt">facoltativa</span>' : ""}</span><span>${esc(s.slot || "")}</span></div>
+    <div class="sess-top"><span class="sess-type">${esc(GOAL_L[s.goal] || s.goal)}${s.optional ? '<span class="opt">facoltativa</span>' : ""}${s.moved ? `<span class="opt">spostata da ${esc(fmtDay(s.home))}</span>` : ""}</span><span>${esc(s.slot || "")}</span></div>
     <h4>${esc(s.title)}</h4>
     <div class="chips">${chips.map(x => `<span>${esc(x)}</span>`).join("")}</div>
     ${tg.length ? `<dl class="targets">${tg.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}
@@ -746,29 +867,39 @@ function sessCard(s, opts = {}) {
     ${s.note ? `<p class="snote"><b>Nota:</b> ${esc(s.note)}</p>` : ""}
     ${s.adapt ? `<p class="adapt">${esc(s.adapt)}</p>` : ""}
     <div class="sess-f"><button class="check" data-act="toggle" data-sid="${s.id}" aria-pressed="${done ? "true" : "false"}"><i></i>${done ? "Fatto" : "Da fare"}</button><button class="btn sm" data-act="log" data-sid="${s.id}">Registra</button></div>
+    ${s.kind === "race" ? "" : `<div class="sess-f2"><label class="switch"><input type="checkbox" data-act="soff" data-ref="${s.ref}" checked> In programma</label><button class="btn sm ghost" data-act="move" data-sid="${s.id}">Sposta</button></div>`}
     ${log}
   </article>`;
 }
 function dayBlock(d) {
   const isToday = d.date === todayISO(), dow = D(d.date).getDay();
   const swapBtn = dow === 6 && d.w < NW && !d.padelSun ? `<button class="btn sm ghost" data-act="swap" data-w="${d.w}">Scambia sabato e domenica</button>` : "";
+  const swapDaysBtn = d.date !== PLAN_INFO.race && d.sessions.some(x => x.kind !== "rest") ? `<button class="btn sm ghost" data-act="swapdays" data-date="${d.date}">Scambia giorno</button>` : "";
   const padelBtn = dow === 4 && d.hasPadel ? `<button class="btn sm ghost" data-act="padel" data-w="${d.w}">${d.padelSun ? "Padel di giovedì" : "Padel di domenica"}</button>` : "";
   const swapNote = d.swapped && dow === 6 && d.sessions.some(s => s.goal === "long") ? `<p class="day-note">Il lungo è il giorno dopo l'Hyrox: tienilo tutto in Z2 e salta il finale a ritmo gara se le gambe sono pesanti.</p>` : "";
-  return `<div class="day" id="d-${d.date}"><div class="day-h"><h3>${fmtDayL(d.date)}${isToday ? '<span class="tag">Oggi</span>' : ""}</h3>${swapBtn}${padelBtn}</div>
+  return `<div class="day" id="d-${d.date}"><div class="day-h"><h3>${fmtDayL(d.date)}${isToday ? '<span class="tag">Oggi</span>' : ""}</h3>${swapBtn}${padelBtn}${swapDaysBtn}</div>
+    ${d.out ? `<p class="day-note">Spostata in un altro giorno: ${esc(d.out.join(", "))}.</p>` : ""}
     ${d.note ? `<p class="day-note">${esc(d.note)}</p>` : ""}${swapNote}
     ${d.adapted ? `<p class="day-note" style="color:var(--lemon)">Giornata modificata (${esc(d.adapted.src)}).</p>` : ""}
     ${d.sessions.map(s => sessCard(s)).join("")}${dietHTML(d)}</div>`;
 }
 function dietHTML(d, open) {
-  const r = dietFor(d, PLAN[PLAN.indexOf(d) + 1]);
-  if (r.special) return `<details class="diet"${open ? " open" : ""}><summary><b>Alimentazione</b>${esc(r.name)}</summary><p>${esc(r.special)}</p></details>`;
+  const nx = PLAN[PLAN.indexOf(d) + 1];
+  const r = dietFor(dietDay(d), dietDay(nx));
+  const notes = d.sessions.filter(s => s.off).map(s => `${s.title}: saltata`).concat((d.inn || []).map(t => `${t}: spostata qui`), (d.out || []).map(t => `${t}: spostata altrove`));
+  let adj = "";
+  if (notes.length) {
+    const base = d.sessions.some(s => s.off) ? dietFor(d, nx) : null;
+    adj = `<p class="adj">Dieta ricalcolata (${esc(notes.join("; "))}).${base && !r.special && !base.special && base.target.kcal !== r.target.kcal ? ` Obiettivo ${nf(base.target.kcal, 0)} → ${nf(r.target.kcal, 0)} kcal.` : ""}</p>`;
+  }
+  if (r.special) return `<details class="diet"${open ? " open" : ""}><summary><b>Alimentazione</b>${esc(r.name)}</summary>${adj}<p>${esc(r.special)}</p></details>`;
   return `<details class="diet"${open ? " open" : ""}><summary><b>Alimentazione</b>${esc(r.name)} · ≈${nf(r.tot.kcal, 0)} kcal${r.free ? " · pasto libero" : ""}</summary>
-    <div class="mac"><div><b>${r.tot.C} g</b><span>carboidrati</span></div><div><b>${r.tot.P} g</b><span>proteine</span></div><div><b>${r.tot.F} g</b><span>grassi</span></div><div><b>${nf(r.tot.kcal, 0)}</b><span>kcal</span></div></div>
+    ${adj}<div class="mac"><div><b>${r.tot.C} g</b><span>carboidrati</span></div><div><b>${r.tot.P} g</b><span>proteine</span></div><div><b>${r.tot.F} g</b><span>grassi</span></div><div><b>${nf(r.tot.kcal, 0)}</b><span>kcal</span></div></div>
     ${r.meals.map(([name, list]) => `<div class="meal"><h5>${esc(name)}</h5><ul>${list.map(it => `<li>${it.qty ? `<b>${esc(it.qty)}</b> ` : ""}${esc(it.n)}</li>`).join("")}</ul></div>`).join("")}
     <p class="small muted">Obiettivo del giorno: carboidrati ${r.target.C} g, proteine ${r.target.P} g, grassi ${r.target.F} g (${nf(r.target.kcal, 0)} kcal); le dosi sono arrotondate a porzioni e confezioni intere. Proteine: ${r.prot.alta} g da fonti complete, ${r.prot.legumi} g da legumi, ${r.prot.cereali} g da cereali. Cereali a crudo.</p></details>`;
 }
 function shopHTML(w) {
-  const L = shoppingFor(PLAN.filter(d => d.w === w));
+  const L = shoppingFor(PLAN.filter(d => d.w === w).map(dietDay));
   return L.length ? `<details class="diet"><summary><b>Spesa</b>della settimana ${w}</summary><ul class="shop">${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="small muted">Albume: apri il brick martedì e finiscilo giovedì. Uova: 2 martedì, 2 giovedì, 2 nel weekend. Il pasto libero del venerdì serve anche a finire quello che resta in frigo e in dispensa. Niente alcol il sabato sera prima del lungo.</p></details>` : "";
 }
 
@@ -788,12 +919,14 @@ function renderOggi() {
   if (pw >= 1 && !state.reviewed[pw] && t > PLAN_INFO.start && weekStats(pw).done > 0 && daysBetween(PLAN.filter(x => x.w === pw).pop().date, t) >= 0) {
     html += `<div class="banner"><div><b>Settimana ${pw} chiusa.</b><br><span class="small muted">Analizzala per adattare la settimana ${w}.</span></div><button class="btn pri sm" data-act="goanalysis" data-w="${pw}">Analizza</button></div>`;
   }
+  const sgN = suggestLinks().length;
+  if (sgN) html += `<div class="banner"><div><b>${sgN} allenament${sgN > 1 ? "i" : "o"} da associare</b><br><span class="small muted">File caricati che non corrispondono a nessuna seduta del giorno.</span></div><button class="btn pri sm" data-act="gosugg">Guarda</button></div>`;
   if (installEvt) html += `<div class="banner"><div><b>Installa l'app</b><br><span class="small muted">Icona sulla schermata Home e uso offline.</span></div><button class="btn pri sm" data-act="install">Installa</button></div>`;
-  html += `<div class="progress"><div class="kpis"><div class="kpi"><b>${nf(st.doneKm)}</b><span>km fatti su ${nf(st.plannedKm)}</span></div><div class="kpi"><b>${st.done}/${st.total}</b><span>sedute della settimana</span></div><div class="kpi"><b>${nf(PLAN.filter(x => x.date <= t).reduce((a, x) => a + x.sessions.filter(isRun).reduce((b, s) => b + sessDoneKm(s), 0), 0), 0)}</b><span>km da inizio piano</span></div></div><div class="bar"><i style="width:${st.plannedKm ? Math.min(100, st.doneKm / st.plannedKm * 100) : 0}%"></i></div></div>`;
+  html += `<div class="progress"><div class="kpis"><div class="kpi"><b>${nf(st.doneKm)}</b><span>km fatti su ${nf(st.plannedKm)}</span></div><div class="kpi"><b>${st.done}/${st.total}</b><span>sedute della settimana</span></div><div class="kpi"><b>${nf(Array.from({ length: NW }, (_, i) => weekStats(i + 1).doneKm).reduce((a, b) => a + b, 0), 0)}</b><span>km da inizio piano</span></div></div><div class="bar"><i style="width:${st.plannedKm ? Math.min(100, st.doneKm / st.plannedKm * 100) : 0}%"></i></div></div>`;
   if (d) {
     html += `<h2 class="sec-h">${d.date === t ? "Oggi" : "Primo giorno"}, ${fmtDay(d.date)}</h2>${d.note ? `<p class="day-note">${esc(d.note)}</p>` : ""}${d.sessions.map(s => sessCard(s)).join("")}${dietHTML(d)}`;
     const nx = PLAN[PLAN.indexOf(d) + 1];
-    if (nx) html += `<h2 class="sec-h">Domani, ${fmtDay(nx.date)}</h2>${nx.sessions.map(s => `<p class="small" style="margin:4px 0"><span style="color:var(--${s.goal in GOAL_L ? s.goal : "rest"});font-weight:600">${esc(GOAL_L[s.goal] || "")}</span> ${esc(s.title)}${s.slot ? `, <span class="muted">${esc(s.slot)}</span>` : ""}</p>`).join("")}`;
+    if (nx) html += `<h2 class="sec-h">Domani, ${fmtDay(nx.date)}</h2>${(nx.sessions.some(s => !s.off) ? nx.sessions.filter(s => !s.off) : nx.sessions).map(s => `<p class="small" style="margin:4px 0"><span style="color:var(--${s.goal in GOAL_L ? s.goal : "rest"});font-weight:600">${esc(GOAL_L[s.goal] || "")}</span> ${esc(s.title)}${s.slot ? `, <span class="muted">${esc(s.slot)}</span>` : ""}</p>`).join("")}`;
   } else {
     html += `<p class="empty">Il piano è concluso. Esporta il dataset da Strumenti per conservarlo.</p>`;
   }
@@ -811,7 +944,8 @@ function renderPiano() {
     <div class="week-h"><h2>Settimana ${w}: ${esc(info.t || "")}</h2><p class="small muted">${fmtDay(st.from)} – ${fmtDay(st.to)}</p><p class="small" style="margin-top:6px">${esc(info.f || "")}</p>
       <div class="kpis" style="margin-top:10px"><div class="kpi"><b>${nf(st.plannedKm)}</b><span>km di corsa previsti</span></div><div class="kpi"><b>${nf(st.doneKm)}</b><span>km fatti</span></div><div class="kpi"><b>${st.done}/${st.total}</b><span>sedute</span></div></div>
       <div class="bar"><i style="width:${st.plannedKm ? Math.min(100, st.doneKm / st.plannedKm * 100) : 0}%"></i></div>
-      ${adapted ? `<div class="btn-row"><button class="btn sm danger" data-act="resetweek" data-w="${w}">Ripristina il piano originale di questa settimana</button></div>` : ""}</div>
+      ${adapted ? `<div class="btn-row"><button class="btn sm danger" data-act="resetweek" data-w="${w}">Ripristina il piano originale di questa settimana</button></div>` : ""}
+      ${days.some(d => d.sessions.some(x => x.off || x.moved)) ? `<div class="btn-row"><button class="btn sm ghost" data-act="resetadjust" data-w="${w}">Annulla spostamenti e sedute saltate (${st.skipped ? st.skipped + " saltate" : "spostamenti"})</button></div>` : ""}</div>
     ${shopHTML(w)}
     <div class="week-tools"><label class="switch"><input type="checkbox" data-act="compact" ${state.ui.compact ? "checked" : ""}> Vista compatta</label><button class="btn sm ghost" data-act="print">Stampa A4</button></div>
     <div class="${state.ui.compact ? "compact" : ""}">${days.map(dayBlock).join("")}</div>`;
@@ -825,8 +959,7 @@ function renderAttivita() {
     chart += `<div class="wk-row"><span>S${i}</span><div class="tr"><div class="pl" style="width:${Math.min(100, st.plannedKm / mx * 100)}%"></div><div class="dn" style="width:calc(${Math.min(100, st.doneKm / mx * 100)}% - 4px)"></div></div><span class="nb">${nf(st.doneKm, 0)}/${nf(st.plannedKm, 0)} km</span></div>`;
   }
   const list = state.acts.map(a => {
-    const d = dayOf(a.date);
-    const opts = `<option value="">Non collegata</option>` + (d ? d.sessions.filter(s => s.kind !== "rest").map(s => `<option value="${s.id}" ${a.link === s.id ? "selected" : ""}>${esc(s.title)}</option>`).join("") : "");
+    const opts = linkOptions(a), lk = a.link && sessById(a.link);
     const sportOpts = Object.keys(SPORT_L).map(k => `<option value="${k}" ${a.sport === k ? "selected" : ""}>${SPORT_L[k]}</option>`).join("");
     const m = a.sport === "run" ? [["Distanza", `${nf(a.distKm, 2)} km`], ["Tempo", fmtDur(a.durSec)], ["Passo", fmtPace(a.paceSec)], ["FC media", a.avgHr || "—"]]
       : [["Durata", fmtDur(a.durSec)], ["Distanza", a.distKm ? `${nf(a.distKm, 2)} km` : "—"], ["FC media", a.avgHr || "—"], ["Calorie", a.cal || "—"]];
@@ -834,14 +967,39 @@ function renderAttivita() {
     return `<div class="act" style="--c:${SPORT_C[a.sport]}"><div class="act-h"><div><h4>${esc(a.name)}</h4><div class="small muted">${fmtDayL(a.date)}, ${a.time}, ${esc(a.fmt.toUpperCase())}</div></div><button class="btn sm danger" data-act="delact" data-id="${a.id}" aria-label="Elimina attività">Elimina</button></div>
       <dl class="act-m">${m.map(([x, y]) => `<div><dt>${x}</dt><dd>${esc(y)}</dd></div>`).join("")}</dl>
       ${extra ? `<div class="small muted">${esc(extra)}</div>` : ""}
+      <div class="small" style="margin-top:4px"><span class="muted">Seduta:</span> ${lk ? esc(sessLabel(lk)) + (lk.off ? " (saltata)" : "") : "non collegata"}</div>
       ${a.splits && a.splits.length > 1 ? `<details class="splits"><summary>Split per km</summary><table><tr><th>km</th><th>passo</th><th>FC</th></tr>${a.splits.map(x => `<tr><td>${x.km}</td><td>${fmtPace(x.sec)}</td><td>${x.hr || "—"}</td></tr>`).join("")}</table></details>` : ""}
-      <div class="act-ctl"><select data-act="sport" data-id="${a.id}" aria-label="Sport">${sportOpts}</select><select data-act="relink" data-id="${a.id}" aria-label="Seduta del piano">${opts}</select></div></div>`;
+      <div class="act-ctl"><select data-act="sport" data-id="${a.id}" aria-label="Sport">${sportOpts}</select>${opts ? `<select data-act="relink" data-id="${a.id}" aria-label="Seduta del piano">${opts}</select>` : `<span class="small muted" style="align-self:center">Fuori dal piano</span>`}</div></div>`;
   }).join("");
-  $("#v-attivita").innerHTML = `<button class="drop" data-act="upload"><b>Carica allenamenti</b><span class="small muted">File .gpx o .tcx esportati da Zepp, anche più di uno insieme. I duplicati vengono ignorati e ogni file si collega da solo alla seduta del giorno.</span></button>
+  $("#v-attivita").innerHTML = `<button class="drop" data-act="upload"><b>Carica allenamenti</b><span class="small muted">File .gpx o .tcx esportati da Zepp, anche più di uno insieme. I duplicati vengono ignorati e ogni file si collega da solo alla seduta del giorno; se hai cambiato giorno, lo associ tu qui sotto o dalla seduta.</span></button>
+    ${suggestHTML()}
     <h2 class="sec-h">Volume di corsa per settimana</h2><div class="wk-chart">${chart}<div class="legend"><span><i style="border:1px solid var(--dim)"></i>previsti</span><span><i style="background:var(--easy)"></i>fatti</span></div></div>
     <h2 class="sec-h">Storico (${state.acts.length})</h2>${list || `<p class="empty">Nessuna attività. Carica i file esportati da Zepp con il pulsante qui sopra.</p>`}`;
 }
 
+function linkOptions(a) {
+  const out = []; let seen = false;
+  PLAN.forEach(d => {
+    const dd = daysBetween(a.date, d.date); if (Math.abs(dd) > 7) return;
+    const ss = d.sessions.filter(s => s.kind !== "rest"); if (!ss.length) return;
+    out.push(`<optgroup label="${esc(fmtDayL(d.date))}${dd === 0 ? " (giorno del file)" : ""}">` + ss.map(s => {
+      const sel = a.link === s.id; if (sel) seen = true;
+      const other = actsFor(s.id).filter(x => x.id !== a.id).length;
+      return `<option value="${s.id}" ${sel ? "selected" : ""}>${esc(s.title)}${s.off ? " · saltata" : ""}${other ? " · ha già un file" : ""}</option>`;
+    }).join("") + `</optgroup>`);
+  });
+  if (a.link && !seen) { const s = sessById(a.link); if (s) out.push(`<option value="${s.id}" selected>${esc(sessLabel(s))}</option>`); }
+  return out.length ? `<option value="">Non collegata (extra)</option>` + out.join("") : "";
+}
+function suggestHTML() {
+  const sg = suggestLinks(); if (!sg.length) return "";
+  return `<h2 class="sec-h">Da associare (${sg.length})</h2>` + sg.map(x => {
+    const a = x.act;
+    return `<div class="sg"><div class="small muted">${esc(fmtDayL(a.date))}, ${a.time}</div><b>${esc(a.name)}</b> <span class="small muted">${a.distKm ? nf(a.distKm, 2) + " km, " : ""}${fmtDur(a.durSec)}</span>
+      <p class="small">→ ${esc(sessLabel(x.sess))}${x.dist ? ` <span class="muted">(${x.dist} giorn${x.dist > 1 ? "i" : "o"} ${daysBetween(a.date, x.sess.date) > 0 ? "dopo" : "prima"})</span>` : ""}${x.wrong ? ` <span class="muted">· ora è su una seduta di altro tipo</span>` : ""}</p>
+      <div class="btn-row"><button class="btn sm pri" data-act="sgapply" data-id="${a.id}" data-sid="${x.sess.id}">Collega</button><button class="btn sm ghost" data-act="sgignore" data-id="${a.id}">Lascia extra</button></div></div>`;
+  }).join("") + (sg.length > 1 ? `<div class="btn-row"><button class="btn pri" data-act="sgall">Collega tutte (${sg.length})</button></div>` : "");
+}
 function protoHTML(P) {
   return `<div class="proto"><h4>${esc(P.title)} <span class="muted small">${esc(P.dur || "")}</span></h4>${P.intro ? `<p class="small muted">${esc(P.intro)}</p>` : ""}${P.total ? `<p class="small"><b>${esc(P.total)}</b></p>` : ""}${P.warm ? `<p class="small" style="margin-top:6px">Riscaldamento:</p><ul>${P.warm.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<ol>${P.list.map(x => `<li>${esc(x)}</li>`).join("")}</ol>${P.cool ? `<p class="small" style="margin-top:6px">${esc(P.cool)}</p>` : ""}</div>`;
 }
@@ -880,7 +1038,7 @@ function renderStrumentiInner() {
 
   <details class="tool"><summary>Dati, export e backup</summary><div class="tool-b">
     <p class="small muted">I dati restano solo su questo telefono. Ultimo backup: ${last}. Fanne uno a settimana e salvalo su Drive.</p>
-    <div class="btn-row"><button class="btn sm pri" data-act="backupshare">Condividi backup (Drive, mail…)</button><button class="btn sm" data-act="backup">Scarica backup .json</button><button class="btn sm" data-act="restore">Ripristina da backup</button></div>
+    <div class="btn-row"><button class="btn sm pri" data-act="backupshare">Condividi backup (Drive, mail…)</button><button class="btn sm" data-act="backup">Scarica backup .json</button><button class="btn sm" data-act="restore">Ripristina (unisce)</button><button class="btn sm danger" data-act="restorereplace">Sostituisci tutto da backup</button></div>
     <div class="btn-row"><button class="btn sm" data-act="csvacts">Esporta attività (.csv)</button><button class="btn sm" data-act="csvplan">Esporta piano e registrazioni (.csv)</button></div>
     <p class="small muted" style="margin-top:10px">Il backup .json è il dataset completo e multisport (attività con split per km, registrazioni, modifiche del piano): è il file da dare a una futura app. Il .csv si apre con Excel o Fogli Google.</p>
     <div class="btn-row"><button class="btn sm danger" data-act="wipe">Cancella tutti i dati</button></div>
@@ -899,12 +1057,15 @@ function openLog(sid) {
   const s = sessById(sid); if (!s) return;
   sheetSid = sid;
   const L = state.logs[sid] || {}, acts = actsFor(sid);
+  const cand = state.acts.filter(a => !a.link || a.link !== sid).filter(a => Math.abs(daysBetween(a.date, s.date)) <= 7);
+  const candActs = cand.length ? `<label class="field"><span>Collega un file già caricato (anche di un altro giorno)</span><select data-act="linkact"><option value="">Scegli un file…</option>${cand.map(a => { const o = a.link && sessById(a.link); return `<option value="${a.id}">${esc(fmtDay(a.date))} ${a.time} · ${esc(SPORT_L[a.sport] || a.sport)} · ${a.distKm ? nf(a.distKm, 2) + " km · " : ""}${fmtDur(a.durSec)}${o ? " (ora: " + esc(o.title) + ")" : ""}</option>`; }).join("")}</select></label>` : "";
   const rpe = RPE_L.map((t, i) => i ? `<option value="${i}" ${+L.rpe === i ? "selected" : ""}>${t}</option>` : `<option value="">Scegli</option>`).join("");
   const pain = Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${+(L.pain || 0) === i ? "selected" : ""}>${i}${i === 0 ? " nessuno" : i >= 7 ? " forte" : ""}</option>`).join("");
   $("#sheetIn").innerHTML = `<div class="grab"></div>
     <p class="small muted">${fmtDayL(s.date)}, ${esc(GOAL_L[s.goal] || "")}</p><h3 style="font-size:1.4rem">${esc(s.title)}</h3>
     <p class="small muted" style="margin:4px 0 10px">Target: ${[isRun(s) && s.km ? nf(s.km) + " km" : "", s.durMin ? s.durMin + " min" : "", s.hr ? "FC " + s.hr : "", s.rpe ? "RPE " + s.rpe.join("–") : ""].filter(Boolean).map(esc).join(", ")}</p>
-    ${acts.length ? `<p class="small" style="margin-bottom:8px">File collegato: ${acts.map(a => `${esc(a.name)} (${nf(a.distKm, 2)} km, ${fmtDur(a.durSec)})`).join("; ")}</p>` : ""}
+    ${acts.map(a => `<div class="linkrow small"><span>File: ${esc(a.name)} (${fmtDayL(a.date)}, ${a.distKm ? nf(a.distKm, 2) + " km, " : ""}${fmtDur(a.durSec)})</span><button class="btn sm ghost" data-act="unlinkact" data-id="${a.id}">Scollega</button></div>`).join("")}
+    ${candActs}
     <div class="grid2">
       ${isRun(s) ? `<label class="field"><span>Distanza (km)</span><input type="number" step="0.01" inputmode="decimal" id="fKm" value="${L.km ?? ""}"></label>` : ""}
       <label class="field"><span>Durata (min)</span><input type="number" inputmode="numeric" id="fDur" value="${L.dur ?? ""}"></label>
@@ -914,17 +1075,46 @@ function openLog(sid) {
     </div>
     <label class="field"><span>Note (sensazioni, meteo, scarpe…)</span><input type="text" id="fNote" value="${esc(L.note || "")}"></label>
     <p class="small muted">${s.goal === "quality" ? "Nelle sedute di qualità l'RPE giusto è medio-alto: troppo basso vuol dire che puoi alzare un po' i ritmi." : ["easy", "long", "strides", "swim", "recovery"].includes(s.goal) ? "Qui l'RPE deve restare basso: se sale, la seduta era troppo veloce." : "Valuta lo sforzo complessivo della seduta."}</p>
-    <div class="btn-row"><button class="btn pri" data-act="savelog">Salva</button><button class="btn" data-act="uploadfor">Carica file .gpx/.tcx</button>${state.logs[sid] ? `<button class="btn ghost" data-act="clearlog">Azzera</button>` : ""}<button class="btn ghost" data-act="closesheet">Chiudi</button></div>`;
+    <div class="btn-row"><button class="btn pri" data-act="savelog">Salva</button><button class="btn" data-act="uploadfor">Carica file per questa seduta</button>${state.logs[sid] ? `<button class="btn ghost" data-act="clearlog">Azzera</button>` : ""}<button class="btn ghost" data-act="closesheet">Chiudi</button></div>`;
   $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on");
 }
-function closeSheet() { $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); sheetSid = null; setTimeout(() => { if (!sheetSid) $("#sheetIn").innerHTML = ""; }, 250); }
+/* spostamento e scambio di giornata */
+let moveSid = null, swapDate = null;
+function openSheet() { $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); }
+function openMove(sid) {
+  const s = sessById(sid); if (!s) return; moveSid = sid; sheetSid = null;
+  const sum = d => esc(d.sessions.filter(x => x.kind !== "rest").map(x => x.title).join(" + ") || "Riposo");
+  const wk = PLAN.filter(d => d.w === s.w && d.date !== s.date && d.date !== PLAN_INFO.race);
+  const others = PLAN.filter(d => d.w !== s.w && Math.abs(daysBetween(s.date, d.date)) <= 14 && d.date !== PLAN_INFO.race);
+  $("#sheetIn").innerHTML = `<div class="grab"></div><p class="small muted">Sposta la seduta</p><h3 style="font-size:1.4rem">${esc(s.title)}</h3>
+    <p class="small muted" style="margin:4px 0 6px">Ora: ${fmtDayL(s.date)}${s.moved ? `, previsto: ${fmtDayL(s.home)}` : ""}. Registrazioni e file collegati seguono la seduta; dieta e statistiche si ricalcolano.</p>
+    <div class="days-grid">${wk.map(d => `<button class="btn sm daybtn" data-act="domove" data-date="${d.date}"><b>${fmtDay(d.date)}</b><span>${sum(d)}</span></button>`).join("")}</div>
+    ${others.length ? `<label class="field"><span>Un giorno di un'altra settimana</span><select data-act="moveother"><option value="">Scegli…</option>${others.map(d => `<option value="${d.date}">${esc(fmtDayL(d.date))}: ${sum(d)}</option>`).join("")}</select></label>` : ""}
+    <div class="btn-row">${s.moved ? `<button class="btn" data-act="domove" data-date="${s.home}">Torna al giorno previsto (${fmtDay(s.home)})</button>` : ""}<button class="btn ghost" data-act="closesheet">Chiudi</button></div>`;
+  openSheet();
+}
+function doMove(to) {
+  if (!moveSid) return; const sid = moveSid; moveSid = null;
+  moveSession(sid, to); save(); closeSheet(); renderAll(); toast(`Seduta spostata a ${fmtDayL(to)}.`);
+}
+function openSwap(date) {
+  const d0 = dayOf(date); if (!d0) return; swapDate = date; sheetSid = null; moveSid = null;
+  const wk = PLAN.filter(d => d.w === d0.w && d.date !== date && d.date !== PLAN_INFO.race);
+  const sum = d => esc(d.sessions.filter(x => x.kind !== "rest").map(x => x.title).join(" + ") || "Riposo");
+  $("#sheetIn").innerHTML = `<div class="grab"></div><p class="small muted">Scambia giorno</p><h3 style="font-size:1.4rem">${fmtDayL(date)}</h3>
+    <p class="small muted" style="margin:4px 0 6px">Le sedute di questo giorno passano all'altro giorno e viceversa. Registrazioni, file collegati, dieta e statistiche seguono le sedute.</p>
+    <div class="days-grid">${wk.map(d => `<button class="btn sm daybtn" data-act="doswap" data-date="${d.date}"><b>${fmtDay(d.date)}</b><span>${sum(d)}</span></button>`).join("")}</div>
+    <div class="btn-row"><button class="btn ghost" data-act="closesheet">Chiudi</button></div>`;
+  openSheet();
+}
+function closeSheet() { $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); sheetSid = null; moveSid = null; swapDate = null; setTimeout(() => { if (!sheetSid) $("#sheetIn").innerHTML = ""; }, 250); }
 function saveLog() {
   const v = id => { const e = $(id); return e ? e.value.trim() : ""; };
   const L = state.logs[sheetSid] || {};
   const km = v("#fKm"), dur = v("#fDur"), hr = v("#fHr");
   L.km = km === "" ? undefined : +km.replace(",", "."); L.dur = dur === "" ? undefined : +dur; L.hr = hr === "" ? undefined : +hr;
   L.rpe = v("#fRpe") ? +v("#fRpe") : undefined; L.pain = +v("#fPain") || 0; L.note = v("#fNote");
-  L.done = true; delete L.src;
+  L.done = true; delete L.src; delete L.auto;
   state.logs[sheetSid] = L; save(); closeSheet(); renderAll(); toast("Seduta registrata.");
 }
 
@@ -937,7 +1127,7 @@ function buildPrint() {
     PLAN.filter(d => d.w === w).forEach(d => d.sessions.forEach((s, i) => {
       const L = state.logs[s.id] || {};
       const det = (s.steps || []).map(x => `<b>${esc(x.t)}</b>${x.d ? ": " + esc(x.d) : ""}${x.list && x.list.length ? (/^(Protocollo ginocchia|Mobilità)/.test(x.t) ? " (vedi ultima pagina)" : " (" + x.list.map(esc).join("; ") + ")") : ""}`).join(" ");
-      rows += `<tr><td>${i ? "" : `${WD[D(d.date).getDay()]} ${fmtDM(d.date)}${(() => { const r = dietFor(d, PLAN[PLAN.indexOf(d) + 1]); return r.special ? "" : `<br><small>${esc(r.name)}: C ${r.target.C} · P ${r.target.P} · G ${r.target.F}</small>`; })()}`}</td><td><b>${esc(s.title)}</b><br>${esc(s.place || "")}</td><td>${esc(s.slot || "")}</td><td>${s.durMin || ""}${isRun(s) && s.km ? `<br>${nf(s.km)} km` : ""}</td><td>${esc(s.pace || "")}${s.speed ? "<br>" + esc(s.speed) : ""}</td><td>${esc(s.hr || "")}</td><td>${s.rpe ? s.rpe.join("–") : ""}</td><td style="width:34%">${det}${s.shoe ? `<br><b>Scarpe:</b> ${esc(s.shoe)}` : ""}${s.fuel ? `<br><i>${esc(s.fuel)}</i>` : ""}</td><td>${s.kind === "rest" ? "" : L.done ? "✓" : "☐"}</td><td>${L.km ?? ""}${L.hr ? `<br>FC ${L.hr}` : ""}</td><td>${L.rpe ?? ""}</td></tr>`;
+      rows += `<tr><td>${i ? "" : `${WD[D(d.date).getDay()]} ${fmtDM(d.date)}${(() => { const r = dietFor(dietDay(d), dietDay(PLAN[PLAN.indexOf(d) + 1])); return r.special ? "" : `<br><small>${esc(r.name)}: C ${r.target.C} · P ${r.target.P} · G ${r.target.F}</small>`; })()}`}</td><td><b>${esc(s.title)}${s.off ? " (saltata)" : ""}</b><br>${esc(s.place || "")}</td><td>${esc(s.slot || "")}</td><td>${s.durMin || ""}${isRun(s) && s.km ? `<br>${nf(s.km)} km` : ""}</td><td>${esc(s.pace || "")}${s.speed ? "<br>" + esc(s.speed) : ""}</td><td>${esc(s.hr || "")}</td><td>${s.rpe ? s.rpe.join("–") : ""}</td><td style="width:34%">${det}${s.shoe ? `<br><b>Scarpe:</b> ${esc(s.shoe)}` : ""}${s.fuel ? `<br><i>${esc(s.fuel)}</i>` : ""}</td><td>${s.kind === "rest" ? "" : s.off ? "—" : L.done ? "✓" : "☐"}</td><td>${L.km ?? ""}${L.hr ? `<br>FC ${L.hr}` : ""}</td><td>${L.rpe ?? ""}</td></tr>`;
     }));
   }
   $("#print").innerHTML = `<h1>${esc(PLAN_INFO.raceName)}: scheda di allenamento 26/10/2026 – 10/01/2027</h1>
@@ -965,7 +1155,24 @@ document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const act = el.dataset.act, sid = el.dataset.sid, w = +el.dataset.w;
   switch (act) {
-    case "toggle": { const L = state.logs[sid] || (state.logs[sid] = {}); L.done = !L.done; save(); renderAll(); break; }
+    case "toggle": { const L = state.logs[sid] || (state.logs[sid] = {}); L.done = !L.done; delete L.auto; save(); renderAll(); break; }
+    case "soff": { const ref = el.dataset.ref; if (state.off[ref]) delete state.off[ref]; else state.off[ref] = true; save(); renderAll(); toast(state.off[ref] ? "Seduta saltata: statistiche e dieta ricalcolate." : "Seduta rimessa in programma."); break; }
+    case "move": openMove(sid); break;
+    case "domove": doMove(el.dataset.date); break;
+    case "swapdays": openSwap(el.dataset.date); break;
+    case "doswap": { const a = swapDate, b = el.dataset.date; if (a && b) { swapDays(a, b); save(); closeSheet(); renderAll(); toast(`${fmtDay(a)} e ${fmtDay(b)} scambiati.`); } break; }
+    case "resetadjust": {
+      if (confirm(`Annullare spostamenti e sedute saltate della settimana ${w}? Le registrazioni seguono le sedute.`)) {
+        restructure(() => { const ds = PLAN.filter(d => d.w === w).map(d => d.date); const set = new Set(ds); Object.keys(state.off).forEach(r => { if (set.has(r.split("#")[0])) delete state.off[r]; }); PLAN.filter(d => d.w === w).forEach(d => d.sessions.forEach(x => { delete state.moves[x.ref]; })); });
+        save(); renderAll(); toast(`Settimana ${w} di nuovo come da piano.`);
+      } break;
+    }
+    case "unlinkact": { const a = state.acts.find(x => x.id === el.dataset.id); if (a) { unlink(a); save(); renderAll(); if (sheetSid) openLog(sheetSid); toast("File scollegato dalla seduta."); } break; }
+    case "gosugg": renderAttivita(); showTab("attivita"); break;
+    case "sgapply": { const a = state.acts.find(x => x.id === el.dataset.id); if (a) { linkTo(a, sid); save(); renderAll(); toast("Allenamento collegato."); } break; }
+    case "sgignore": { const a = state.acts.find(x => x.id === el.dataset.id); if (a) { a.noSuggest = true; save(); renderAll(); } break; }
+    case "sgall": { const list = suggestLinks(); list.forEach(x => linkTo(x.act, x.sess.id)); save(); renderAll(); toast(`${list.length} allenamenti collegati.`); break; }
+    case "restorereplace": if (confirm("Sostituire TUTTI i dati dell'app con quelli del backup? Quello che c'è ora sul telefono verrà perso.")) { restoreMode = "replace"; $("#backupIn").click(); } break;
     case "log": openLog(sid); break;
     case "closesheet": closeSheet(); break;
     case "savelog": saveLog(); break;
@@ -973,8 +1180,8 @@ document.addEventListener("click", async e => {
     case "uploadfor": $("#fileIn").click(); break;
     case "upload": $("#fileIn").click(); break;
     case "week": state.ui.week = w; save(); renderPiano(); window.scrollTo(0, 0); break;
-    case "swap": state.swaps[w] = !state.swaps[w]; save(); renderAll(); toast(state.swaps[w] ? "Lungo spostato a sabato." : "Lungo di nuovo a domenica."); break;
-    case "padel": state.padel[w] = state.padel[w] === "dom" ? "gio" : "dom"; save(); renderAll(); toast(state.padel[w] === "dom" ? "Padel domenica mattina, lungo sabato." : "Padel giovedì sera, lungo domenica."); break;
+    case "swap": restructure(() => { state.swaps[w] = !state.swaps[w]; }); save(); renderAll(); toast(state.swaps[w] ? "Lungo spostato a sabato." : "Lungo di nuovo a domenica."); break;
+    case "padel": restructure(() => { state.padel[w] = state.padel[w] === "dom" ? "gio" : "dom"; }); save(); renderAll(); toast(state.padel[w] === "dom" ? "Padel domenica mattina, lungo sabato." : "Padel giovedì sera, lungo domenica."); break;
     case "resetweek": if (confirm(`Ripristinare il piano originale della settimana ${w}? Le modifiche (regole o Claude) di quella settimana vanno perse; le registrazioni restano.`)) { resetWeek(w); save(); renderAll(); toast(`Settimana ${w} ripristinata.`); } break;
     case "print": buildPrint(); setTimeout(() => window.print(), 50); break;
     case "delact": { const a = state.acts.find(x => x.id === el.dataset.id); if (a && confirm(`Eliminare «${a.name}» del ${fmtDay(a.date)}?`)) { unlink(a); state.acts = state.acts.filter(x => x !== a); save(); renderAll(); toast("Attività eliminata."); } break; }
@@ -992,7 +1199,10 @@ document.addEventListener("click", async e => {
     }
     case "applyupdate": {
       if (!pendingUpdate) break;
-      pendingUpdate.days.forEach(d => { state.overrides[d.date] = { sessions: d.sessions, note: d.note || "", src: "Claude", at: new Date().toISOString(), why: pendingUpdate.note || "" }; });
+      restructure(() => {
+        clearAdjust(pendingUpdate.days.map(d => d.date));
+        pendingUpdate.days.forEach(d => { state.overrides[d.date] = { sessions: d.sessions, note: d.note || "", src: "Claude", at: new Date().toISOString(), why: pendingUpdate.note || "" }; });
+      });
       const ws = [...new Set(pendingUpdate.days.map(d => weekOf(d.date)))]; ws.forEach(x => { if (x > 1) state.reviewed[x - 1] = true; });
       save(); pendingUpdate = null; renderAll(); toast("Piano aggiornato."); break;
     }
@@ -1010,9 +1220,11 @@ document.addEventListener("change", e => {
   if (el.dataset.act === "compact") { state.ui.compact = el.checked; save(); renderPiano(); }
   if (el.dataset.act === "aweek") { analysisWeek = +el.value; renderStrumenti(); $("#t-analysis").open = true; }
   if (el.dataset.act === "sport") { const a = state.acts.find(x => x.id === el.dataset.id); if (a) { unlink(a); a.sport = el.value; if (a.sport === "run" && a.distKm) a.paceSec = Math.round(a.durSec / a.distKm); autoLink(a); save(); renderAll(); } }
+  if (el.dataset.act === "linkact") { const a = state.acts.find(x => x.id === el.value); if (a && sheetSid) { const sid = sheetSid; linkTo(a, sid); save(); renderAll(); openLog(sid); toast("File collegato alla seduta."); } return; }
+  if (el.dataset.act === "moveother") { if (el.value) doMove(el.value); return; }
   if (el.dataset.act === "relink") { const a = state.acts.find(x => x.id === el.dataset.id); if (a) { linkTo(a, el.value); save(); renderAll(); toast(el.value ? "Attività collegata alla seduta." : "Collegamento rimosso."); } }
 });
-$("#fileIn").addEventListener("change", async e => { const f = e.target.files; await handleFiles(f); e.target.value = ""; if (sheetSid) openLog(sheetSid); });
+$("#fileIn").addEventListener("change", async e => { const f = e.target.files, sid = sheetSid; await handleFiles(f, sid); e.target.value = ""; if (sid) openLog(sid); });
 $("#backupIn").addEventListener("change", async e => { if (e.target.files[0]) await importBackup(e.target.files[0]); e.target.value = ""; });
 window.addEventListener("afterprint", () => { $("#print").innerHTML = ""; });
 

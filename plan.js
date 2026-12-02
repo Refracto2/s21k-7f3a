@@ -112,10 +112,10 @@ const WEEK_INFO = {
   5: { t: "Costruzione", f: "Lungo da 16 km con la borraccia versione gara." },
   6: { t: "Ritmo gara", f: "Saliscendi martedì mattina e ultimi 5 km del lungo a ritmo gara." },
   7: { t: "Volume", f: "Soglia l'8 dicembre e lungo da 18 km tutto aerobico." },
-  8: { t: "Picco", f: "Prova generale da 19 km (o Stracada 21 km, se confermata). Ultima settimana di palestra." },
+  8: { t: "Picco", f: "Domenica 20 la Stracada di 21 km come prova generale, a ritmo controllato: non è una gara. Ultima settimana di palestra." },
   9: { t: "Casa e strada", f: "Niente palestra né tapis: forza a casa, nuoto, corse su strada. Giovedì padel oppure 45' di bici o cyclette." },
   10: { t: "Rifinitura", f: "Domenica test di 12 km con 7 a ritmo gara: decide l'obiettivo cronometrico. Giovedì padel o bici, non domenica." },
-  11: { t: "Settimana gara", f: "Niente padel (rischio distorsioni). Poco volume, tanto sonno, carico di carboidrati venerdì e sabato." },
+  11: { t: "Settimana gara", f: "Parti per la Spagna martedì dopo pranzo e rientri sabato pomeriggio: solo corse, tre uscite brevi (12,7 km in tutto) e riposo negli altri giorni. Lunedì, solo se vuoi, forza leggera a casa oppure nuoto: niente palestra. Niente padel, tanto sonno. Alimentazione flessibile in Spagna: carboidrati, pochi grassi, niente di nuovo." },
 };
 
 /* ---------- scarpe ---------- */
@@ -415,10 +415,12 @@ const L = {
     fuel: BRK_LONG + " Durante: " + MIX_RACE,
   }),
   w8: longRun({
-    title: "Prova generale 19 km", slot: "Partenza alle 09:50, come in gara", durMin: 110, km: 19, pace: "Z2 5:50–6:15; blocco 5:05–5:15/km", hr: "Z2 132–146; blocco 155–166", hrR: [132, 166], rpe: [6, 7],
-    steps: [PRE, { t: "1 km in Z1", d: "6:20–6:40/km." }, { t: "8 km in Z2", d: "5:50–6:15/km, FC 132–146." }, { t: "8 km a ritmo gara", d: "5:05–5:15/km, FC 155–166. Se la FC passa 166 prima del km 14, tieni 5:20." }, { t: "2 km in Z1", d: "Defaticamento." }],
-    fuel: "Prova completa: colazione della gara alle 06:50 (80 g di fette biscottate, 40 g di marmellata, 20 g di miele, 1 banana, 250 ml di succo), stesse scarpe e abbigliamento. Durante: " + MIX_RACE,
-    note: "In attesa di conferma: al suo posto la Stracada 21 km a Seveso (partenza libera 8:00–9:00). In quel caso parti alle 9:00, colazione alle 6:00, e fai 1 km Z1 + 9 km Z2 + 8 km a ritmo gara + 3 km facili.",
+    title: "Stracada 21 km come prova generale", slot: "Partenza libera 8:00–9:00: parti alle 9:00", place: "Seveso, circa 50% sterrato, ≈120 m di dislivello",
+    durMin: 125, km: 21, pace: "Z2 5:50–6:15; blocco 5:10–5:25/km (sterrato più lento)", hr: "Z2 132–146; blocco 155–166", hrR: [132, 166], rpe: [6, 7],
+    steps: [PRE, { t: "1 km in Z1", d: "6:20–6:40/km. Dopo il via c'è gente: lasciali andare." }, { t: "10 km in Z2", d: "5:50–6:15/km, FC 132–146. Sullo sterrato il passo sarà più lento di 5–15 s/km: guarda la FC, non l'orologio." }, { t: "8 km a ritmo gara", d: "FC 155–166. Sul fondo misto il passo sarà 5:10–5:25/km, sull'asfalto 5:05–5:15. Se la FC passa 166 prima del km 17, tieni la FC e lascia andare il passo." }, { t: "2 km in Z1", d: "Defaticamento, anche camminando i ristori." }],
+    fuel: "Colazione alle 06:00 (80 g di fette biscottate, 40 g di marmellata, 20 g di miele, 1 banana, 250 ml di succo), stesse scarpe e abbigliamento della gara. Durante: " + MIX_RACE,
+    note: "Non è una gara: è il tuo lungo più lungo, a tre settimane dalla gara. Regole: niente sprint al via, niente inseguimenti, stai sulle zone anche se ti superano. Sullo sterrato guarda dove metti i piedi (ginocchio destro). Se piove forte e il fondo è fango, tieni il blocco a ritmo gara solo sull'asfalto o riduci a 8 km Z2 + 6 km RG. Alternativa senza iscrizione: stessa seduta da 19 km nella zona di Desenzano.",
+    shoe: SH.road,
   }),
   w9: longRun({
     title: "Lungo 15 km con 4 km a ritmo gara", durMin: 87, km: 15, pace: "Z2 5:50–6:15; blocco 5:05–5:15/km", hr: "Z2 132–146; blocco 155–166", hrR: [132, 166], rpe: [5, 6],
@@ -530,20 +532,32 @@ const PLAN_BASE = [
   { date: "2027-01-02", sessions: [homeB(true, { slot: "Mattina" })] },
   { date: "2027-01-03", sessions: [L.w10] },
   // Settimana 11 (gara)
-  { date: "2027-01-04", sessions: [mob({ title: "Riposo + mobilità e foam roller", durMin: 20, steps: [{ t: "Mobilità 20'", d: "Mobilità completa, poi foam roller su polpacci, quadricipiti, banda ileotibiale e femorali.", list: PROTO.mobilita.list }] })] },
-  { date: "2027-01-05", sessions: [amE(30, 4)] },
-  { date: "2027-01-06", note: "Epifania.", sessions: [swim("nuotoB")] },
-  { date: "2027-01-07", sessions: [amQ({
-    title: "Richiamo ritmo gara 3 × 3'", durMin: 28, km: 4.8,
+  { date: "2027-01-04", note: "Da oggi sei in viaggio: solo corse all'aperto. Oggi, se vuoi, una sola seduta leggera: forza a casa oppure nuoto. Dopo non c'è più niente oltre alla corsa.", sessions: [
+    homeA(true, { title: "Forza a casa leggera (facoltativa)", optional: true, slot: "Sera, se sei a casa", durMin: 30, rpe: [4, 5],
+      note: "A 6 giorni dalla gara: 2 giri, 3–4 ripetizioni di margine, niente salti né affondi profondi. In alternativa al nuoto: una delle due, non tutte e due. Se sei già in viaggio o ti senti stanco, salta." }),
+    swim("nuotoB", { title: "Nuoto facile (facoltativo)", optional: true, durMin: 30, rpe: [2, 3],
+      note: "In alternativa alla forza a casa. Tutto facile, a respirazione comoda, niente serie dure. Se sei già in viaggio o ti senti stanco, salta." }),
+    mob({ title: "Riposo + mobilità e foam roller", durMin: 20, steps: [{ t: "Mobilità 20'", d: "Mobilità completa, poi foam roller su polpacci, quadricipiti, banda ileotibiale e femorali.", list: PROTO.mobilita.list }] })] },
+  { date: "2027-01-05", note: "Parti per la Spagna dopo pranzo: la corsa è al mattino, a casa. Poi valigia: scarpe da corsa (le Roadmiles), kit di gara già provato, soft flask, maltodestrine, fette biscottate e marmellata per i pasti di venerdì. Durante il viaggio cammina ogni ora e bevi.", sessions: [amE(30, 4, { note: DARK + " Percorso piatto e solito; comanda la FC, non il passo. Niente di nuovo, tieni un margine per partire senza fretta." })] },
+  { date: "2027-01-06", note: "Epifania, primo giorno in Spagna. Riposo con mobilità; se ti va, 20–30' di passeggiata. Dormi bene: è il giorno che conta di più per giovedì.", sessions: [mob({ title: "Riposo + mobilità (dopo il viaggio)", place: "In Spagna", slot: "Quando vuoi", steps: [{ t: "Mobilità 10'", list: PROTO.mobilita.list }, { t: "Passeggiata facoltativa", d: "20–30' camminando, senza fretta. Niente piscina o palestra dell'hotel." }], fuel: "Mangia normale, 2–2,5 L d'acqua. Non cambiare niente per mangiare." })] },
+  { date: "2027-01-07", note: "Corsa in Spagna: scegli un percorso piatto e conosciuto (lungomare, parco), meglio se luminoso e senza semafori. Con il GPS incerto o il caldo, vai a FC.", sessions: [amQ({
+    title: "Richiamo ritmo gara 3 × 3'", place: "In Spagna: percorso piatto, lungomare o parco", slot: "Mattina, prima di colazione se riesci",
+    durMin: 28, km: 4.8,
     pace: "Blocchi 5:05–5:10/km", hr: "Blocchi 155–165", hrR: [132, 166], rpe: [3, 5],
-    steps: [{ t: "10' in Z2", d: "5:50–6:15/km." }, { t: "3 × 3' a ritmo gara", d: "5:05–5:10/km, recupero 2' in Z1. Deve sembrarti facile." }, { t: "5' in Z1", d: "Defaticamento." }],
+    steps: [{ t: "10' in Z2", d: "5:50–6:15/km." }, { t: "3 × 3' a ritmo gara", d: "5:05–5:10/km, recupero 2' in Z1. Deve sembrarti facile. Con il GPS poco preciso conta di più la FC (155–165) del passo." }, { t: "5' in Z1", d: "Defaticamento." }],
+    note: "Se il percorso non è piatto o fa troppo caldo, tieni la FC e lascia andare il passo. Un ritmo più lento di 5–10 s/km non cambia niente: serve a farti sentire il ritmo gara.",
   })] },
-  { date: "2027-01-08", sessions: [rest({ title: "Riposo + carboidrati", steps: [{ t: "Carico di carboidrati, giorno 1", d: "Circa 8 g di carboidrati per kg (≈690 g): riso, pasta, pane bianco, fette biscottate, succo, miele, maltodestrine. Pochi grassi, fibre sotto 25 g. 2,5 L d'acqua e un pizzico di sale in più." }] })] },
-  { date: "2027-01-09", sessions: [{
-    kind: "run", goal: "easy", title: "Sblocco 15' + 3 allunghi", place: "Outdoor, Desenzano o a casa", slot: "10:00 (stessa fascia della gara)", durMin: 18, km: 2.5,
+  { date: "2027-01-08", note: "Alimentazione flessibile in Spagna: l'obiettivo è mangiare tanti carboidrati e pochi grassi, non seguire il menu a porzioni. Il minimo che conta è 6 g/kg (≈520 g).", sessions: [rest({ title: "Riposo + carboidrati (in Spagna)", slot: "", steps: [
+    { t: "Regola unica", d: "In ogni pasto una porzione grande di carboidrati e poche fibre: riso bianco, pasta, pane bianco o tostadas con marmellata, patate lesse, banana, zumo, cereali, galletas María. Obiettivo 6–8 g/kg (520–690 g): anche 6 va bene." },
+    { t: "Al ristorante", d: "Menu del día: primo di pasta o riso, secondo ai ferri (pollo, pesce) con patate. Evita fritti, salse pesanti, paella ricca di olio, legumi, verdure crude e alcol. Niente piatti nuovi: niente pesce o carne dubbi." },
+    { t: "Tra i pasti", d: "Spuntini ogni 2–3 ore: tostadas con marmellata, banane, succhi, maltodestrine nella borraccia. Se non riesci a mangiare tutto, aggiungi il succo e la bevanda sportiva." },
+    { t: "Idratazione", d: "2,5 L d'acqua e un po' di sale in più nei pasti. Urina chiara." },
+  ] })] },
+  { date: "2027-01-09", note: "Rientri nel pomeriggio. Sblocco al mattino in Spagna, poi viaggio. Pettorale: nel regolamento 2026 il ritiro era sabato 15:00–19:00 e domenica mattina presto (7:30–8:15), con delega possibile: controlla il regolamento 2027. Se arrivi tardi, chiedi a qualcuno di ritirarlo con delega.", sessions: [{
+    kind: "run", goal: "easy", title: "Sblocco 15' + 3 allunghi", place: "In Spagna, outdoor", slot: "Mattina, prima di partire", durMin: 18, km: 2.5,
     pace: "6:20/km; allunghi 4:00/km", hr: "120–135", hrR: [115, 140], rpe: [2, 2], shoe: SH.road,
-    steps: [{ t: "15' facilissimi", d: "Z1, solo per sciogliere tensione e gambe." }, { t: "3 allunghi da 15\"", d: "3:55–4:15/km, recupero completo." }, { t: "Pomeriggio", d: "Ritiro pettorale in Piazza Malvezzi (15:00–19:00). Carboidrati come ieri ma concentrati entro il pomeriggio, cena presto (19:30) e leggera. Prepara tutto: pettorale, soft flask versione gara, scarpe, vestiti." }],
-    fuel: "Carico di carboidrati, giorno 2 (≈8,5 g/kg, ≈730 g).",
+    steps: [{ t: "15' facilissimi", d: "Z1, solo per sciogliere tensione e gambe." }, { t: "3 allunghi da 15\"", d: "3:55–4:15/km, recupero completo." }, { t: "Viaggio", d: "Bevi 500 ml ogni ora, cammina un po' ogni ora, niente alcol. Pranzo con carboidrati (pasta, riso, panino in bianco) prima del volo." }, { t: "Sera a casa", d: "Cena presto (19:30–20:00), leggera: pasta o riso, poco olio, niente di nuovo. Prepara pettorale, soft flask versione gara, scarpe e vestiti. Sveglia con 3 h abbondanti prima del via." }],
+    fuel: "Carico di carboidrati, giorno 2 (≈8,5 g/kg, ≈730 g): in viaggio punta almeno a 6 g/kg. La colazione della gara è a casa, domenica.",
   }] },
   { date: "2027-01-10", sessions: [RACE] },
 ];
