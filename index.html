@@ -256,7 +256,7 @@ details.tool[open]>summary::after{content:"–"}
 <script src="plan.js"></script>
 <script>
 "use strict";
-const APP_V = "1.3.2";
+const APP_V = "1.3.3";
 const KEY = "sgl21k.v1";
 
 /* ---------- utilità ---------- */
@@ -440,7 +440,7 @@ function feedback(s, L, acts) {
     else out.push(["ok", `Deriva cardiaca ${nf(dr)}%: buona tenuta aerobica.`]);
   }
   const p = +L.pain;
-  if (p >= 4) out.push(["bad", `Dolore ${p}/10: sostituisci la prossima corsa con nuoto o riposo. Se dura più di 3–4 giorni o peggiora correndo, fatti vedere da un fisioterapista o da un medico.`]);
+  if (p >= 4) out.push(["bad", `Dolore ${p}/10: sostituisci la prossima corsa con cyclette o riposo. Se dura più di 3–4 giorni o peggiora correndo, fatti vedere da un fisioterapista o da un medico.`]);
   else if (p >= 2) out.push(["warn", `Dolore ${p}/10: tienilo d'occhio, non saltare il protocollo ginocchia e non alzare il ritmo.`]);
   return out;
 }
@@ -1034,7 +1034,7 @@ function renderStrumentiInner() {
 
   <details class="tool"><summary>La gara</summary><div class="tool-b">${stepsHTML(RACE.steps)}<p class="fuel"><b>Ristori e gel:</b> ${esc(RACE.fuel)}</p><p class="small muted" style="margin-top:8px">Percorso con 251 m di dislivello positivo, partenza e arrivo sul lungolago di Desenzano, tempo massimo 3 h 30'. Pettorale: sabato 9 gennaio 15:00–19:00 o domenica 7:45–9:15 in Piazza Malvezzi. Fonte: stragardalake.com (regolamento e programma).</p></div></details>
 
-  <details class="tool"><summary>Protocolli e schede a casa</summary><div class="tool-b">${["prelungo", "mobilita", "casaA", "casaB", "nuotoA", "nuotoB"].map(k => protoHTML(PROTO[k])).join("")}</div></details>
+  <details class="tool"><summary>Protocolli e schede a casa</summary><div class="tool-b">${["prelungo", "mobilita", "casaA", "casaB", "casaSup", "casaEMOM", "casaAMRAP", "casa2010"].map(k => protoHTML(PROTO[k])).join("")}</div></details>
 
   <details class="tool"><summary>Dati, export e backup</summary><div class="tool-b">
     <p class="small muted">I dati restano solo su questo telefono. Ultimo backup: ${last}. Fanne uno a settimana e salvalo su Drive.</p>
@@ -1134,7 +1134,7 @@ function buildPrint() {
     <p>Gara 10/01/2027 ore 9:50, Desenzano (251 m D+). Obiettivo ${esc(PLAN_INFO.goal)}. Zone: ${ZONES.map(z => `${z.k} ${z.hr} (${z.pace})`).join("; ")}. Tapis sempre all'1%. Il protocollo ginocchia pre-lungo è nell'ultima pagina.</p>
     <table><thead><tr><th>Giorno</th><th>Seduta</th><th>Orario</th><th>Min / km</th><th>Ritmo / velocità</th><th>FC</th><th>RPE</th><th>Dettaglio, bere e mangiare</th><th>Fatto</th><th>Km / FC reali</th><th>RPE reale</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="pg cols"><h3>${esc(PROTO.prelungo.title)} (${PROTO.prelungo.dur})</h3><ol>${PROTO.prelungo.list.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
-    ${["mobilita", "casaA", "casaB", "nuotoA", "nuotoB"].map(k => { const P = PROTO[k]; return `<h3>${esc(P.title)} (${esc(P.dur)})</h3>${P.intro ? `<p>${esc(P.intro)}</p>` : ""}${P.total ? `<p><b>${esc(P.total)}</b></p>` : ""}${P.warm ? `<p>Riscaldamento: ${P.warm.map(esc).join("; ")}</p>` : ""}<ol>${P.list.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`; }).join("")}</div>`;
+    ${["mobilita", "casaA", "casaB", "casaSup", "casaEMOM", "casaAMRAP", "casa2010"].map(k => { const P = PROTO[k]; return `<h3>${esc(P.title)} (${esc(P.dur)})</h3>${P.intro ? `<p>${esc(P.intro)}</p>` : ""}${P.total ? `<p><b>${esc(P.total)}</b></p>` : ""}${P.warm ? `<p>Riscaldamento: ${P.warm.map(esc).join("; ")}</p>` : ""}<ol>${P.list.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`; }).join("")}</div>`;
 }
 
 /* ---------- interazioni ---------- */

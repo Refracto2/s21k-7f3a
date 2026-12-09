@@ -28,7 +28,7 @@ const PROTO = {
     title: "Protocollo ginocchia pre-lungo", dur: "12'",
     intro: "Prima di ogni lungo e corsa outdoor, a casa. È il tuo riscaldamento: ginocchia e caviglie arrivano calde al primo km.",
     list: [
-      "2' marcia sul posto o corda molto leggera",
+      "2' marcia sul posto con skip basso",
       "Leg swing avanti-indietro e laterali: 10 + 10 per gamba",
       "Glute bridge: 2 × 12 (2\" di tenuta in alto)",
       "Monster walk con elastico sopra le ginocchia: 2 × 10 passi per lato",
@@ -53,7 +53,7 @@ const PROTO = {
   },
   casaA: {
     title: "Forza a casa A (manubri e box)", dur: "40'",
-    warm: ["2' corda leggera o marcia", "10 squat a corpo libero", "10 affondi camminati", "10 leg swing per gamba"],
+    warm: ["2' marcia sul posto", "10 squat a corpo libero", "10 affondi camminati", "10 leg swing per gamba"],
     intro: "3 giri (2 nella versione ridotta). 60\" tra esercizi, 2' tra i giri. RPE 6–7: lascia 2–3 ripetizioni di margine.",
     list: [
       "Goblet squat con 1 manubrio: 10 (3\" in discesa)",
@@ -80,6 +80,62 @@ const PROTO = {
       "Stacco monopodalico a corpo libero (equilibrio): 8 per gamba",
     ],
     cool: "3' respirazione e stretching dei flessori dell'anca.",
+  },
+  casaSup: {
+    title: "Parte alta a casa (manubri ed elastico)", dur: "35'",
+    warm: ["2' marcia sul posto con circonduzioni delle braccia", "15 band pull-apart con l'elastico", "10 push-up sulle ginocchia", "10 rotazioni del busto"],
+    intro: "3 superserie da 3 giri: fai i due esercizi di fila, poi 75\" di recupero. Carico con 2 ripetizioni di margine; quando arrivi al massimo del range in tutte le serie, aumenta. Gambe ferme: è la seduta che puoi fare anche il giorno dopo un lungo.",
+    list: [
+      "A1 Floor press con manubri, schiena a terra e gomiti a 45°: 8–10",
+      "A2 Rematore con due manubri, busto inclinato: 10–12",
+      "B1 Shoulder press con manubri da seduto (o in ginocchio, se il soffitto è basso): 8–10",
+      "B2 Push-up: 10–15 (piedi sul box per renderli più duri)",
+      "C1 Alzate laterali lente in discesa: 12–15",
+      "C2 Curl con manubri 10–12, subito dopo French press da supino (tricipiti): 10–12",
+      "Finale facoltativo: 3 tentativi di wall walk, sali con le mani verso il muro solo finché la schiena resta dritta",
+    ],
+    cool: "3' stretching di petto, spalle e dorsali.",
+  },
+  casaEMOM: {
+    title: "EMOM 24' a casa (full body)", dur: "35'",
+    warm: ["2' marcia sul posto", "10 squat a corpo libero fino al parallelo", "10 affondi indietro", "10 push-up facili"],
+    intro: "Ogni minuto parti con l'esercizio di quel minuto e riposi per il tempo che resta. 6 giri dei 4 minuti, 24' in tutto. Il carico giusto ti lascia 20–25\" di pausa: se ne restano meno di 10\", togli 2 ripetizioni.",
+    list: [
+      "Minuto 1: goblet squat fino al parallelo, 12 (non più in basso: ginocchio destro)",
+      "Minuto 2: push-up, 10–12",
+      "Minuto 3: rematore con due manubri, 12",
+      "Minuto 4: plank con tocchi alle spalle, 30\"",
+    ],
+    cool: "3' di camminata, poi stretching di flessori dell'anca e polpacci.",
+  },
+  casaAMRAP: {
+    title: "AMRAP a casa (2 × 12')", dur: "40'",
+    warm: ["3' marcia e skip basso sul posto", "10 glute bridge", "10 affondi indietro", "5 inchworm"],
+    intro: "2 blocchi da 12': più giri possibile a un ritmo che riesci a tenere, poi 3' di riposo. Annota i giri: la volta dopo prova a farne mezzo in più. Manubri medi (12–16 kg l'uno). RPE 7–8, mai a cedimento sulle gambe.",
+    list: [
+      "8 affondi alternati con manubri, passo lungo (4 per gamba)",
+      "10 floor press con manubri",
+      "10 stacchi rumeni con manubri",
+      "8 renegade row in posizione di push-up sui manubri (4 per braccio)",
+      "10 dead bug lenti (5 per lato)",
+    ],
+    cool: "4' di camminata e stretching di glutei, polpacci e flessori dell'anca.",
+  },
+  casa2010: {
+    title: "Circuito 20\"/10\" a casa", dur: "30'",
+    warm: ["3' marcia veloce sul posto", "10 squat", "10 affondi indietro", "10 rotazioni delle braccia"],
+    intro: "4 blocchi da 4': gli 8 esercizi di fila, 20\" di lavoro e 10\" di pausa, poi 1' di riposo tra i blocchi. Nessun salto (soffitto basso e ginocchia): spingi sulla velocità, non sull'impatto.",
+    list: [
+      "Squat a corpo libero veloci, fino al parallelo",
+      "Push-up",
+      "Mountain climber",
+      "Affondi indietro alternati",
+      "Rematore con manubri leggeri (6–8 kg)",
+      "Skip basso sul posto, senza staccare in alto",
+      "Glute bridge veloci",
+      "Plank con tocchi alle spalle",
+    ],
+    cool: "3' di camminata e mobilità di anche e caviglie.",
   },
   nuotoA: {
     title: "Nuoto A, aerobico", dur: "≈45'", total: "1500 m: stile libero 1200 m, dorso 200 m, rana 100 m",
@@ -112,10 +168,10 @@ const WEEK_INFO = {
   5: { t: "Costruzione", f: "Lungo da 16 km con la borraccia versione gara." },
   6: { t: "Ritmo gara", f: "Saliscendi martedì mattina e ultimi 5 km del lungo a ritmo gara." },
   7: { t: "Volume", f: "Soglia l'8 dicembre e lungo da 18 km tutto aerobico." },
-  8: { t: "Picco", f: "Domenica 20 la Stracada di 21 km come prova generale, a ritmo controllato: non è una gara. Ultima settimana di palestra." },
-  9: { t: "Casa e strada", f: "Niente palestra né tapis: forza a casa, nuoto, corse su strada. Giovedì padel oppure 45' di bici o cyclette." },
-  10: { t: "Rifinitura", f: "Domenica test di 12 km con 7 a ritmo gara: decide l'obiettivo cronometrico. Giovedì padel o bici, non domenica." },
-  11: { t: "Settimana gara", f: "Parti per la Spagna martedì dopo pranzo e rientri sabato pomeriggio: solo corse, tre uscite brevi (12,7 km in tutto) e riposo negli altri giorni. Lunedì, solo se vuoi, forza leggera a casa oppure nuoto: niente palestra. Niente padel, tanto sonno. Alimentazione flessibile in Spagna: carboidrati, pochi grassi, niente di nuovo." },
+  8: { t: "Picco", f: "Palestra lunedì, martedì e mercoledì (l'ultimo allenamento in palestra); martedì corri prima del corso. Venerdì corsa facile, domenica 20 i 21 km di prova gara: Stracada o da solo." },
+  9: { t: "Casa e strada", f: "Niente palestra né nuoto. Quattro corse; a casa parte alta lunedì, AMRAP mercoledì, core sabato. Cyclette per scaricare e al posto delle corse brevi se piove o c'è ghiaccio. Giovedì padel o cyclette 45'." },
+  10: { t: "Rifinitura", f: "EMOM lunedì, circuito 20\"/10\" mercoledì. Domenica test di 12 km con 7 a ritmo gara: decide l'obiettivo cronometrico. Giovedì padel o cyclette, non domenica." },
+  11: { t: "Settimana gara", f: "Martedì dopo pranzo parti per Pamplona, rientri sabato pomeriggio: solo corse, tre uscite brevi (12,7 km in tutto). Lunedì, solo se vuoi, parte alta leggera a casa oppure cyclette. Mercoledì, se vuoi, 15' di corpo libero in camera. Niente padel, tanto sonno, alimentazione flessibile: carboidrati, pochi grassi, niente di nuovo." },
 };
 
 /* ---------- scarpe ---------- */
@@ -282,6 +338,24 @@ function homeB(reduced, o = {}) {
     fuel: "Nessuna esigenza particolare.", shoe: SH.home,
   }, o);
 }
+function homeP(key, o = {}) {
+  const P = PROTO[key];
+  return Object.assign({
+    kind: "home", goal: "home", title: P.title, place: "Casa: manubri, elastico, box", slot: "Quando vuoi", durMin: parseInt(P.dur), rpe: [6, 7],
+    steps: [{ t: "Riscaldamento", list: P.warm }, { t: "Lavoro", d: P.intro, list: P.list }, { t: "Defaticamento", d: P.cool }],
+    fuel: "Spuntino con proteine dopo (yogurt greco, latte, uova).", shoe: SH.home,
+  }, o);
+}
+function cycl(min, o = {}) {
+  return Object.assign({
+    kind: "bike", goal: "bike", title: `Cyclette ${min}' facile`, place: "Casa: cyclette", slot: "Quando vuoi", durMin: min,
+    hr: "115–140 (in bici la FC sta 5–10 battiti sotto la corsa)", hrR: [110, 140], rpe: [2, 3],
+    steps: [{ t: `${min}' facili`, d: "Cadenza 85–95 rpm, resistenza bassa. Gambe che girano, respiro tranquillo." }],
+    fuel: "Acqua.", shoe: "Quelle che vuoi",
+  }, o);
+}
+const BIKE_E = (min) => ` Pioggia o ghiaccio: cyclette ${min}' in Z2 (FC 125–140), stessa sensazione di fatica.`;
+const BIKE_LONG = " Ghiaccio o pioggia forte: spostalo di un giorno con «Sposta». Non sostituirlo con la cyclette.";
 function swim(which, o = {}) {
   const P = PROTO[which];
   return Object.assign({
@@ -415,11 +489,11 @@ const L = {
     fuel: BRK_LONG + " Durante: " + MIX_RACE,
   }),
   w8: longRun({
-    title: "Stracada 21 km come prova generale", slot: "Partenza libera 8:00–9:00: parti alle 9:00", place: "Seveso, circa 50% sterrato, ≈120 m di dislivello",
-    durMin: 125, km: 21, pace: "Z2 5:50–6:15; blocco 5:10–5:25/km (sterrato più lento)", hr: "Z2 132–146; blocco 155–166", hrR: [132, 166], rpe: [6, 7],
-    steps: [PRE, { t: "1 km in Z1", d: "6:20–6:40/km. Dopo il via c'è gente: lasciali andare." }, { t: "10 km in Z2", d: "5:50–6:15/km, FC 132–146. Sullo sterrato il passo sarà più lento di 5–15 s/km: guarda la FC, non l'orologio." }, { t: "8 km a ritmo gara", d: "FC 155–166. Sul fondo misto il passo sarà 5:10–5:25/km, sull'asfalto 5:05–5:15. Se la FC passa 166 prima del km 17, tieni la FC e lascia andare il passo." }, { t: "2 km in Z1", d: "Defaticamento, anche camminando i ristori." }],
-    fuel: "Colazione alle 06:00 (80 g di fette biscottate, 40 g di marmellata, 20 g di miele, 1 banana, 250 ml di succo), stesse scarpe e abbigliamento della gara. Durante: " + MIX_RACE,
-    note: "Non è una gara: è il tuo lungo più lungo, a tre settimane dalla gara. Regole: niente sprint al via, niente inseguimenti, stai sulle zone anche se ti superano. Sullo sterrato guarda dove metti i piedi (ginocchio destro). Se piove forte e il fondo è fango, tieni il blocco a ritmo gara solo sull'asfalto o riduci a 8 km Z2 + 6 km RG. Alternativa senza iscrizione: stessa seduta da 19 km nella zona di Desenzano.",
+    title: "21 km prova gara: Stracada o da solo", slot: "Stracada: parti alle 9:00. Da solo: alle 9:50, come in gara", place: "Stracada a Seveso (≈50% sterrato, 120 m D+) oppure percorso tuo con qualche salita",
+    durMin: 125, km: 21, pace: "Z2 5:50–6:15; blocco 5:05–5:15/km (5:10–5:25 sullo sterrato)", hr: "Z2 132–146; blocco 155–166", hrR: [132, 166], rpe: [6, 7],
+    steps: [PRE, { t: "1 km in Z1", d: "6:20–6:40/km. In gara lascia andare chi parte forte." }, { t: "10 km in Z2", d: "5:50–6:15/km, FC 132–146. Sullo sterrato il passo sarà più lento di 5–15 s/km: guarda la FC, non l'orologio." }, { t: "8 km a ritmo gara", d: "FC 155–166. Asfalto 5:05–5:15/km, fondo misto 5:10–5:25. Se la FC passa 166 prima del km 17, tieni la FC e lascia andare il passo." }, { t: "2 km in Z1", d: "Defaticamento." }],
+    fuel: "Colazione 3 h prima (Stracada alle 06:00, da solo alle 06:50): 80 g di fette biscottate, 40 g di marmellata, 20 g di miele, 1 banana, 250 ml di succo. Stesse scarpe e abbigliamento della gara. Durante: " + MIX_RACE,
+    note: "Non è una gara: è la prova generale a tre settimane dal via. Niente sprint al via, niente inseguimenti, stai sulle zone anche se ti superano. Da solo: scegli un giro con qualche salita nei primi 13 km, come a Desenzano, e porta la soft flask versione gara. Con pioggia forte e fango, riduci il blocco a 6 km e fallo sull'asfalto. Con il ghiaccio, sposta a sabato.",
     shoe: SH.road,
   }),
   w9: longRun({
@@ -507,54 +581,55 @@ const PLAN_BASE = [
   { date: "2026-12-11", sessions: [hyrox()] },
   { date: "2026-12-12", sessions: [prepLong()] },
   { date: "2026-12-13", sessions: [L.w7] },
-  // Settimana 8 (picco)
-  { date: "2026-12-14", sessions: [forza({ title: "Forza (corso), moderata", rpe: [6, 7], steps: [{ t: "Corso di forza", d: "Niente cedimento sulle gambe: domenica c'è la prova generale." }] })] },
-  { date: "2026-12-15", sessions: [Q.w8] },
-  { date: "2026-12-16", sessions: [corpo({ rpe: [6, 7], steps: [{ t: "Corso a corpo libero", d: "Settimana della prova generale: niente salti a esaurimento, atterraggi morbidi, fermati al parallelo se il ginocchio destro protesta." }] })] },
-  { date: "2026-12-17", sessions: [amE(25, 0), padel({ rpe: [4, 6], steps: [{ t: "Riscaldamento 8'", d: "Corsetta, skip, rotazioni di anche e caviglie." }, { t: "Partita tranquilla", d: "Domenica c'è la prova generale: gioca rilassato, niente rincorse disperate." }] })] },
-  { date: "2026-12-18", sessions: [hyrox({ title: "Hyrox (corso) all'80%, ultimo", rpe: [6, 7], steps: [{ t: "Ultima classe Hyrox", d: "Fermati all'80%: preserva gambe e glicogeno per domenica." }] })] },
+  // Settimana 8 (picco): palestra lunedì–mercoledì, poi solo corsa
+  { date: "2026-12-14", sessions: [forza({ title: "Forza (palestra), moderata", rpe: [6, 7], steps: [{ t: "Forza", d: "Niente cedimento sulle gambe: domenica ci sono 21 km. Spingi pure su petto, dorso e spalle." }] })] },
+  { date: "2026-12-15", note: "Prima la corsa, poi la palestra.", sessions: [
+    Object.assign({}, Q.w8, { title: "Facile 30' + 5 allunghi, prima della palestra", place: "Su strada o al tapis (1%)", slot: "Prima del corso", note: "Corri e poi entra al corso dopo 5' per bere e cambiarti. Al tapis: 10 km/h, allunghi a 14–15 km/h per 20\"." }),
+    func({ title: "Palestra (corso), moderata", rpe: [6, 7], steps: [{ t: "Corso dopo la corsa", d: "Tieni 2 ripetizioni di margine e niente gambe a cedimento: domenica ci sono 21 km." }] })] },
+  { date: "2026-12-16", note: "Ultimo allenamento in palestra fino alla gara.", sessions: [corpo({ title: "Ultimo allenamento in palestra, all'80%", rpe: [6, 7], steps: [{ t: "Corso a corpo libero", d: "Fermati all'80%: niente salti a esaurimento, atterraggi morbidi, fermati al parallelo se il ginocchio destro protesta." }] })] },
+  { date: "2026-12-17", sessions: [mob(), padel({ title: "Padel tranquillo (facoltativo)", optional: true, rpe: [4, 5], steps: [{ t: "Riscaldamento 8'", d: "Corsetta, skip, rotazioni di anche e caviglie." }, { t: "Partita tranquilla", d: "Domenica ci sono 21 km: gioca rilassato o salta. Niente rincorse disperate." }] })] },
+  { date: "2026-12-18", sessions: [amE(30, 4, { note: DARK + " A due giorni dalla prova: deve sembrarti facilissima." })] },
   { date: "2026-12-19", sessions: [prepLong({ title: "Riposo (vigilia della prova generale)", steps: [{ t: "Prepara la prova generale", d: "Carico leggero di carboidrati (7–8 g/kg), poche fibre, 2,5 L d'acqua, kit di gara pronto. Cena come la sera prima della gara." }] })] },
   { date: "2026-12-20", sessions: [L.w8] },
-  // Settimana 9 (casa e strada)
-  { date: "2026-12-21", sessions: [homeA(false)] },
-  { date: "2026-12-22", sessions: [Q.w9] },
-  { date: "2026-12-23", sessions: [swim("nuotoA")] },
-  { date: "2026-12-24", note: "Vigilia di Natale.", sessions: [amE(30, 4), padel(PADEL_OR_BIKE)] },
+  // Settimana 9 (casa e strada): 4 corse + forza a casa
+  { date: "2026-12-21", note: "Il giorno dopo i 21 km: gambe a riposo, lavori solo la parte alta.", sessions: [cycl(25, { title: "Cyclette 25' di scarico", steps: [{ t: "25' facilissimi", d: "Cadenza 85–90 rpm, resistenza minima, FC sotto 130. Serve a sciogliere le gambe dopo i 21 km." }] }), homeP("casaSup")] },
+  { date: "2026-12-22", sessions: [Object.assign({}, Q.w9, { note: DARK + " Pioggia o ghiaccio: cyclette 10' facili + 2 × 8' a FC 148–158 (recupero 3' facili) + 6' facili." })] },
+  { date: "2026-12-23", sessions: [homeP("casaAMRAP", { rpe: [7, 8] })] },
+  { date: "2026-12-24", note: "Vigilia di Natale.", sessions: [amE(30, 4, { note: DARK + BIKE_E(35) }), padel(Object.assign({}, PADEL_OR_BIKE, { title: "Padel o cyclette 45'" }))] },
   { date: "2026-12-25", note: "Natale.", sessions: [rest({ steps: [{ t: "Riposo", d: "Goditi il Natale. Una passeggiata di 30' dopo pranzo aiuta." }] })] },
-  { date: "2026-12-26", sessions: [homeB(false, { slot: "10:30" })] },
-  { date: "2026-12-27", sessions: [L.w9] },
+  { date: "2026-12-26", sessions: [outEasy(35, 0, { slot: "Mattina", note: "Corsa tranquilla di Santo Stefano: smaltisce il pranzo di Natale." + BIKE_E(40) }), homeB(true, { title: "Core e stabilità, 20'", slot: "Dopo la corsa o la sera" })] },
+  { date: "2026-12-27", sessions: [Object.assign({}, L.w9, { note: BIKE_LONG.trim() })] },
   // Settimana 10 (rifinitura)
-  { date: "2026-12-28", sessions: [homeA(true)] },
-  { date: "2026-12-29", sessions: [Q.w10] },
-  { date: "2026-12-30", sessions: [swim("nuotoA")] },
-  { date: "2026-12-31", note: "San Silvestro: stasera poco alcol, domenica c'è il test.", sessions: [amE(30, 5), padel(Object.assign({}, PADEL_OR_BIKE, { note: "Questa settimana lascialo al giovedì: domenica c'è il test all'orario di gara." }))] },
+  { date: "2026-12-28", sessions: [homeP("casaEMOM")] },
+  { date: "2026-12-29", sessions: [Object.assign({}, Q.w10, { note: DARK + " Pioggia o ghiaccio: cyclette 12' facili + 3 × 5' a FC 148–158 (recupero 2' facili) + 7' facili." })] },
+  { date: "2026-12-30", sessions: [homeP("casa2010", { rpe: [7, 8], note: "A 11 giorni dalla gara: intenso ma corto. Se le gambe sono pesanti, fai 3 blocchi invece di 4." })] },
+  { date: "2026-12-31", note: "San Silvestro: stasera poco alcol, domenica c'è il test.", sessions: [amE(30, 5, { note: DARK + BIKE_E(35) }), padel(Object.assign({}, PADEL_OR_BIKE, { title: "Padel o cyclette 45'", note: "Questa settimana lascialo al giovedì: domenica c'è il test all'orario di gara." }))] },
   { date: "2027-01-01", note: "Capodanno.", sessions: [rest({ steps: [{ t: "Riposo", d: "Idratazione, niente alcol se puoi." }] })] },
-  { date: "2027-01-02", sessions: [homeB(true, { slot: "Mattina" })] },
-  { date: "2027-01-03", sessions: [L.w10] },
+  { date: "2027-01-02", sessions: [outEasy(20, 3, { slot: "Mattina", note: "Solo per sciogliere le gambe prima del test." + BIKE_E(25) }), mob()] },
+  { date: "2027-01-03", sessions: [Object.assign({}, L.w10, { note: BIKE_LONG.trim() })] },
   // Settimana 11 (gara)
-  { date: "2027-01-04", note: "Da oggi sei in viaggio: solo corse all'aperto. Oggi, se vuoi, una sola seduta leggera: forza a casa oppure nuoto. Dopo non c'è più niente oltre alla corsa.", sessions: [
-    homeA(true, { title: "Forza a casa leggera (facoltativa)", optional: true, slot: "Sera, se sei a casa", durMin: 30, rpe: [4, 5],
-      note: "A 6 giorni dalla gara: 2 giri, 3–4 ripetizioni di margine, niente salti né affondi profondi. In alternativa al nuoto: una delle due, non tutte e due. Se sei già in viaggio o ti senti stanco, salta." }),
-    swim("nuotoB", { title: "Nuoto facile (facoltativo)", optional: true, durMin: 30, rpe: [2, 3],
-      note: "In alternativa alla forza a casa. Tutto facile, a respirazione comoda, niente serie dure. Se sei già in viaggio o ti senti stanco, salta." }),
+  { date: "2027-01-04", note: "Ultimo giorno pieno a casa. Oggi, se vuoi, una sola seduta leggera: parte alta a casa oppure cyclette. Poi solo corsa.", sessions: [
+    homeP("casaSup", { title: "Parte alta leggera (facoltativa)", optional: true, slot: "Sera", durMin: 25, rpe: [4, 5],
+      note: "2 giri invece di 3, 3–4 ripetizioni di margine, niente wall walk. In alternativa alla cyclette: una delle due. Se ti senti stanco, salta." }),
+    cycl(30, { title: "Cyclette 30' facile (facoltativa)", optional: true, note: "In alternativa alla parte alta. Tutta facile." }),
     mob({ title: "Riposo + mobilità e foam roller", durMin: 20, steps: [{ t: "Mobilità 20'", d: "Mobilità completa, poi foam roller su polpacci, quadricipiti, banda ileotibiale e femorali.", list: PROTO.mobilita.list }] })] },
-  { date: "2027-01-05", note: "Parti per la Spagna dopo pranzo: la corsa è al mattino, a casa. Poi valigia: scarpe da corsa (le Roadmiles), kit di gara già provato, soft flask, maltodestrine, fette biscottate e marmellata per i pasti di venerdì. Durante il viaggio cammina ogni ora e bevi.", sessions: [amE(30, 4, { note: DARK + " Percorso piatto e solito; comanda la FC, non il passo. Niente di nuovo, tieni un margine per partire senza fretta." })] },
-  { date: "2027-01-06", note: "Epifania, primo giorno in Spagna. Riposo con mobilità; se ti va, 20–30' di passeggiata. Dormi bene: è il giorno che conta di più per giovedì.", sessions: [mob({ title: "Riposo + mobilità (dopo il viaggio)", place: "In Spagna", slot: "Quando vuoi", steps: [{ t: "Mobilità 10'", list: PROTO.mobilita.list }, { t: "Passeggiata facoltativa", d: "20–30' camminando, senza fretta. Niente piscina o palestra dell'hotel." }], fuel: "Mangia normale, 2–2,5 L d'acqua. Non cambiare niente per mangiare." })] },
-  { date: "2027-01-07", note: "Corsa in Spagna: scegli un percorso piatto e conosciuto (lungomare, parco), meglio se luminoso e senza semafori. Con il GPS incerto o il caldo, vai a FC.", sessions: [amQ({
-    title: "Richiamo ritmo gara 3 × 3'", place: "In Spagna: percorso piatto, lungomare o parco", slot: "Mattina, prima di colazione se riesci",
+  { date: "2027-01-05", note: "Parti per Pamplona dopo pranzo: la corsa è al mattino, a casa. Poi valigia: scarpe da corsa (le Roadmiles), kit di gara già provato, soft flask, maltodestrine, fette biscottate e marmellata per i pasti di venerdì. Durante il viaggio cammina ogni ora e bevi.", sessions: [amE(30, 4, { note: DARK + " Percorso piatto e solito; comanda la FC, non il passo. Niente di nuovo, tieni un margine per partire senza fretta." })] },
+  { date: "2027-01-06", note: "Epifania, primo giorno a Pamplona. Riposo con mobilità; se ti va, 20–30' di passeggiata e, solo se hai voglia, 15' di corpo libero in camera. Dormi bene: è il giorno che conta di più per giovedì.", sessions: [mob({ title: "Riposo + mobilità (dopo il viaggio)", place: "A Pamplona", slot: "Quando vuoi", steps: [{ t: "Mobilità 10'", list: PROTO.mobilita.list }, { t: "Passeggiata facoltativa", d: "20–30' camminando, senza fretta." }, { t: "Corpo libero in camera 15' (facoltativo)", d: "2 giri, tutto facile, gambe risparmiate.", list: ["10 push-up", "10 glute bridge", "10 dead bug per lato", "Side plank 30\" per lato", "15 calf raise lenti", "10 band pull-apart, se hai l'elastico"] }], fuel: "Mangia normale, 2–2,5 L d'acqua. Non cambiare niente per mangiare." })] },
+  { date: "2027-01-07", note: "Corsa a Pamplona: a gennaio la mattina presto è spesso sotto zero. Esci a metà mattina, quando il rischio di ghiaccio è minore, su un percorso piatto (il parco lungo il fiume Arga va bene). Vestiti a strati, guanti e berretto; corri a FC.", sessions: [amQ({
+    title: "Richiamo ritmo gara 3 × 3'", place: "Pamplona: percorso piatto, parco lungo il fiume", slot: "Metà mattina (meno ghiaccio)",
     durMin: 28, km: 4.8,
     pace: "Blocchi 5:05–5:10/km", hr: "Blocchi 155–165", hrR: [132, 166], rpe: [3, 5],
     steps: [{ t: "10' in Z2", d: "5:50–6:15/km." }, { t: "3 × 3' a ritmo gara", d: "5:05–5:10/km, recupero 2' in Z1. Deve sembrarti facile. Con il GPS poco preciso conta di più la FC (155–165) del passo." }, { t: "5' in Z1", d: "Defaticamento." }],
-    note: "Se il percorso non è piatto o fa troppo caldo, tieni la FC e lascia andare il passo. Un ritmo più lento di 5–10 s/km non cambia niente: serve a farti sentire il ritmo gara.",
+    note: "Se il percorso non è piatto o fa molto freddo, tieni la FC e lascia andare il passo. Un ritmo più lento di 5–10 s/km non cambia niente: serve a farti sentire il ritmo gara.",
   })] },
-  { date: "2027-01-08", note: "Alimentazione flessibile in Spagna: l'obiettivo è mangiare tanti carboidrati e pochi grassi, non seguire il menu a porzioni. Il minimo che conta è 6 g/kg (≈520 g).", sessions: [rest({ title: "Riposo + carboidrati (in Spagna)", slot: "", steps: [
+  { date: "2027-01-08", note: "Alimentazione flessibile a Pamplona: l'obiettivo è mangiare tanti carboidrati e pochi grassi, non seguire il menu a porzioni. Il minimo che conta è 6 g/kg (≈520 g).", sessions: [rest({ title: "Riposo + carboidrati (a Pamplona)", slot: "", steps: [
     { t: "Regola unica", d: "In ogni pasto una porzione grande di carboidrati e poche fibre: riso bianco, pasta, pane bianco o tostadas con marmellata, patate lesse, banana, zumo, cereali, galletas María. Obiettivo 6–8 g/kg (520–690 g): anche 6 va bene." },
     { t: "Al ristorante", d: "Menu del día: primo di pasta o riso, secondo ai ferri (pollo, pesce) con patate. Evita fritti, salse pesanti, paella ricca di olio, legumi, verdure crude e alcol. Niente piatti nuovi: niente pesce o carne dubbi." },
     { t: "Tra i pasti", d: "Spuntini ogni 2–3 ore: tostadas con marmellata, banane, succhi, maltodestrine nella borraccia. Se non riesci a mangiare tutto, aggiungi il succo e la bevanda sportiva." },
     { t: "Idratazione", d: "2,5 L d'acqua e un po' di sale in più nei pasti. Urina chiara." },
   ] })] },
-  { date: "2027-01-09", note: "Rientri nel pomeriggio. Sblocco al mattino in Spagna, poi viaggio. Pettorale: nel regolamento 2026 il ritiro era sabato 15:00–19:00 e domenica mattina presto (7:30–8:15), con delega possibile: controlla il regolamento 2027. Se arrivi tardi, chiedi a qualcuno di ritirarlo con delega.", sessions: [{
-    kind: "run", goal: "easy", title: "Sblocco 15' + 3 allunghi", place: "In Spagna, outdoor", slot: "Mattina, prima di partire", durMin: 18, km: 2.5,
+  { date: "2027-01-09", note: "Rientri nel pomeriggio. Sblocco al mattino a Pamplona, poi viaggio. Pettorale: nel regolamento 2026 il ritiro era sabato 15:00–19:00 e domenica mattina presto (7:30–8:15), con delega possibile: controlla il regolamento 2027. Se arrivi tardi, chiedi a qualcuno di ritirarlo con delega.", sessions: [{
+    kind: "run", goal: "easy", title: "Sblocco 15' + 3 allunghi", place: "Pamplona, outdoor", slot: "Mattina, prima di partire (attenzione al ghiaccio)", durMin: 18, km: 2.5,
     pace: "6:20/km; allunghi 4:00/km", hr: "120–135", hrR: [115, 140], rpe: [2, 2], shoe: SH.road,
     steps: [{ t: "15' facilissimi", d: "Z1, solo per sciogliere tensione e gambe." }, { t: "3 allunghi da 15\"", d: "3:55–4:15/km, recupero completo." }, { t: "Viaggio", d: "Bevi 500 ml ogni ora, cammina un po' ogni ora, niente alcol. Pranzo con carboidrati (pasta, riso, panino in bianco) prima del volo." }, { t: "Sera a casa", d: "Cena presto (19:30–20:00), leggera: pasta o riso, poco olio, niente di nuovo. Prepara pettorale, soft flask versione gara, scarpe e vestiti. Sveglia con 3 h abbondanti prima del via." }],
     fuel: "Carico di carboidrati, giorno 2 (≈8,5 g/kg, ≈730 g): in viaggio punta almeno a 6 g/kg. La colazione della gara è a casa, domenica.",
@@ -622,8 +697,8 @@ function dayType(day, next) {
   if (long) return long.km >= 16 ? "LL" : "L";
   let load = 0;
   for (const s of ss) {
-    if (["gym", "padel", "bike"].includes(s.kind) || (s.kind === "run" && s.goal === "quality")) load += 1;
-    else if (["run", "home", "swim"].includes(s.kind)) load += 0.6;
+    if (["gym", "padel"].includes(s.kind) || (s.kind === "bike" && (s.durMin || 0) >= 40) || (s.kind === "run" && s.goal === "quality")) load += 1;
+    else if (["run", "home", "swim", "bike"].includes(s.kind)) load += 0.6;
   }
   if (load >= 1.6) return "D";
   if (load >= 0.5) return "S";
